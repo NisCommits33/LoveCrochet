@@ -1,0 +1,80 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ChevronRight } from 'lucide-react';
+import { buildInventory, categories, formatRange } from '../../../lib/catalog.mjs';
+import { getCatalog } from '../../../lib/catalog-source.mjs';
+import { VariantPicker } from '../../storefront-cart';
+import { ProductCard } from '../../product-card';
+import { ProductPhoto } from '../../product-photo';
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const { products } = await getCatalog();
+  const product = products.find((item) => item.slug === slug);
+  return product ? { title: product.name, description: product.description } : {};
+}
+
+export default async function ProductPage({ params }) {
+  const { slug } = await params;
+  const { products } = await getCatalog();
+  const product = products.find((item) => item.slug === slug);
+  if (!product) notFound();
+  const category = categories.find((item) => item.id === product.category);
+  const related = products.filter((item) => item.slug !== slug)
+    .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
+    .slice(0, 3);
+
+  return (
+    <div className="container page-content">
+      <nav className="product-breadcrumb" aria-label="Breadcrumb">
+        <Link href="/products">Collection</Link><ChevronRight aria-hidden="true" size={13} />
+        <Link href={'/products?category=' + category.id}>{category.name}</Link><ChevronRight aria-hidden="true" size={13} />
+        <span aria-current="page">{product.name}</span>
+      </nav>
+      <article className="product-detail">
+        {product.image ? (
+          <ProductPhoto key={product.slug} image={product.image} />
+        ) : (
+          <div className="product-swatch product-detail-swatch" style={{ '--product-paper': product.color }}>
+            <span>Product photo pending</span>
+          </div>
+        )}
+        <div className="product-copy">
+          <h1>{product.name}</h1>
+          <p>{product.description}</p>
+          {product.variants.length > 0 ? (
+            <VariantPicker key={product.slug} variants={product.variants} inventory={buildInventory(products)} />
+          ) : product.customRange && (
+            <section className="variant-panel" aria-labelledby="custom-heading">
+              <h2 id="custom-heading">Made to order</h2>
+              <p className="variant-price"><strong>{formatRange(product.customRange)}</strong><span className="availability">Made just for you</span></p>
+              <p className="small">Choose your colors, size and design. The studio replies with an exact quote and timing before you pay anything.</p>
+              <Link className="button" href={'/custom?product=' + encodeURIComponent(product.slug)}>Request customization</Link>
+            </section>
+          )}
+          {(product.material || product.care) && (
+            <details className="product-care">
+              <summary>Materials and care</summary>
+              <dl className="product-facts">
+                {product.material && <div><dt>Materials</dt><dd>{product.material}</dd></div>}
+                {product.care && <div><dt>Care</dt><dd>{product.care}</dd></div>}
+              </dl>
+            </details>
+          )}
+        </div>
+      </article>
+      <section className="detail-reviews" aria-labelledby="reviews-heading">
+        <h2 id="reviews-heading">Customer reviews</h2>
+        <p>No reviews yet.</p>
+      </section>
+      {related.length > 0 && (
+        <section className="related-products" aria-labelledby="related-heading">
+          <div className="section-heading"><h2 id="related-heading">More to explore.</h2></div>
+          <div className="product-grid">
+            {related.map((item) => <ProductCard key={item.slug} product={item} />)}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

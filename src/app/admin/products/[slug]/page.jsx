@@ -1,0 +1,77 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ArrowUpRight, Eye } from 'lucide-react';
+import { requireAdmin } from '../../../../lib/admin-auth';
+import { readAdminProduct } from '../../../../lib/admin-catalog-repository.mjs';
+import { formatPrice, formatRange } from '../../../../lib/catalog.mjs';
+import { getCatalogDatabase } from '../../../../lib/catalog-source.mjs';
+import { saveProduct } from '../../actions';
+import { ProductForm } from '../../forms';
+import { SavedToast } from '../../saved-toast';
+import { loadStudioData, StudioHeading, StudioPage, StudioStatus } from '../../studio';
+import { productStatuses } from '../../../../lib/studio-list.mjs';
+
+export const metadata = { title: 'Edit product' };
+
+export default async function EditProductPage({ params, searchParams }) {
+  await requireAdmin();
+  const { slug } = await params;
+  const { saved, preview } = await searchParams;
+  const data = await loadStudioData(async () => {
+    const database = getCatalogDatabase();
+    return database && { product: await readAdminProduct(database, slug) };
+  });
+  if (!data) return (
+    <StudioPage section="products">
+      <StudioHeading title="Edit product" />
+      <p className="studio-state">The product catalog is currently unavailable.</p>
+      <Link className="text-link" href="/admin/products">Back to products</Link>
+    </StudioPage>
+  );
+  const { product } = data;
+  if (!product) notFound();
+
+  if (preview === '1') {
+    return (
+      <StudioPage section="products">
+        <Link className="text-link studio-back" href={'/admin/products/' + product.slug}><ArrowLeft size={16} aria-hidden="true" /> Back to editor</Link>
+        <article className="product-detail">
+          {product.coverUrl ? <img className="product-image product-detail-image" src={product.coverUrl} alt={product.coverAlt} /> : (
+            <div className="product-swatch product-detail-swatch"><span>Cover photo pending</span></div>
+          )}
+          <div>
+            <p className="small">Private product preview</p>
+            <h1>{product.name}</h1>
+            <p>{product.description}</p>
+            {product.variants.length > 0 && (
+              <section className="variant-panel">
+                <h2>Ready-to-ship variants</h2>
+                <ul>
+                  {product.variants.map((variant) => (
+                    <li key={variant.id}>{variant.colorName} · {variant.size} · {formatPrice(variant.price)} · {variant.stock ? 'In stock' : 'Out of stock'}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {product.customMin !== null && <p>Made to order · {formatRange([product.customMin, product.customMax])}</p>}
+            {product.material && <p>Materials · {product.material}</p>}
+            {product.care && <p>Care · {product.care}</p>}
+          </div>
+        </article>
+      </StudioPage>
+    );
+  }
+
+  return (
+    <StudioPage section="products">
+      <Link className="text-link studio-back" href="/admin/products"><ArrowLeft size={16} aria-hidden="true" /> Back to products</Link>
+      <StudioHeading title={product.name}>
+        <StudioStatus value={product.status} labels={productStatuses} />
+        <Link className="text-link" href={'/admin/products/' + product.slug + '?preview=1'}><Eye size={16} aria-hidden="true" /> Preview saved product</Link>
+        {product.status === 'published' && <Link className="text-link" href={'/products/' + product.slug}>View published listing <ArrowUpRight size={16} aria-hidden="true" /></Link>}
+      </StudioHeading>
+      {saved === '1' && <SavedToast message={'Product saved as ' + product.status} />}
+      <ProductForm key={product.slug + '-' + product.status} product={product} save={saveProduct.bind(null, product.slug)} />
+    </StudioPage>
+  );
+}

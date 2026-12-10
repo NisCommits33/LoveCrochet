@@ -1,0 +1,34 @@
+export async function memberAccountsAvailable(database) {
+  const { rows } = await database.query("SELECT to_regclass('public.member_discount') IS NOT NULL AS available");
+  return rows[0].available;
+}
+
+export async function readDiscountSettings(database) {
+  const { rows: [row] } = await database.query(
+    'SELECT enabled, kind, value, min_subtotal FROM public.member_discount WHERE id',
+  );
+  return row ?? null;
+}
+
+export async function saveDiscountSettings(database, settings, adminId) {
+  await database.query(`
+    UPDATE public.member_discount
+    SET enabled = $1, kind = $2, value = $3, min_subtotal = $4, updated_at = now(), updated_by = $5
+    WHERE id
+  `, [settings.enabled, settings.kind, settings.value, settings.min_subtotal, adminId]);
+}
+
+export async function hasUsedMemberDiscount(database, userId) {
+  const { rows } = await database.query(
+    "SELECT 1 FROM public.customer_order WHERE user_id = $1 AND discount > 0 AND status <> 'cancelled' LIMIT 1", [userId],
+  );
+  return rows.length > 0;
+}
+
+export async function listMemberOrders(database, userId) {
+  const { rows } = await database.query(`
+    SELECT reference, status, subtotal::double precision AS subtotal, discount, delivery_fee, created_at
+    FROM public.customer_order WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50
+  `, [userId]);
+  return rows;
+}

@@ -1,0 +1,124 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ArrowUpRight, Menu, User, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ThemeToggle } from './theme-toggle';
+import { CartBadge } from './storefront-cart';
+
+const navigation = [
+  { label: 'Collection', href: '/products' },
+  { label: 'Custom orders', href: '/custom' },
+  { label: 'Gallery', href: '/gallery' },
+];
+
+export function Wordmark({ href = '/', studio = false }) {
+  return (
+    <Link className="wordmark" href={href} aria-label={studio ? 'loveCrochet Studio' : 'loveCrochet home'}>
+      <span className="wordmark-lettering" aria-hidden="true">
+        <span>love</span><i>crochet</i><span className="wordmark-wear">wear</span><i>crochet</i>
+      </span>
+      {studio && <span className="studio-label">Studio</span>}
+    </Link>
+  );
+}
+
+export function SiteHeader({ preview, customer }) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
+  const menuLinks = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const desktop = window.matchMedia('(min-width: 960px)');
+    menuLinks.current?.querySelector('a')?.focus();
+    function closeOnDesktop(event) {
+      if (event.matches) setMenuOpen(false);
+    }
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    }
+    desktop.addEventListener('change', closeOnDesktop);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      desktop.removeEventListener('change', closeOnDesktop);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  if (pathname.startsWith('/admin')) {
+    return (
+      <header className="studio-masthead">
+        <div className="container">
+          <Wordmark href="/admin" studio />
+          <div className="header-actions"><ThemeToggle /><Link className="text-link" href="/">View storefront <ArrowUpRight aria-hidden="true" size={16} /></Link></div>
+        </div>
+      </header>
+    );
+  }
+
+  return (
+    <>
+      {preview && <div className="announcement">Store preview <span aria-hidden="true">·</span> Sample products and prices</div>}
+      <header className="site-header">
+        <div className="container header-inner">
+          <div className="header-brand"><Wordmark /></div>
+          <nav id="site-navigation" className="site-nav" aria-label="Main navigation" data-open={menuOpen} ref={menuLinks}>
+            {navigation.map(({ href, label }) => (
+              <Link key={href} href={href} aria-current={pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined} onClick={closeMenu}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="header-actions">
+            <ThemeToggle />
+            <Link className="header-bag" href={customer ? '/account' : '/account/sign-in'} aria-label={customer ? 'Your account, ' + customer.name : 'Sign in'} onClick={closeMenu}>
+              <User aria-hidden="true" size={18} strokeWidth={1.55} />
+              {customer && <span className="account-name">{customer.name.split(' ')[0]}</span>}
+            </Link>
+            <CartBadge onNavigate={closeMenu} />
+            <button
+              className="menu-toggle"
+              ref={menuButton}
+              type="button"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              aria-controls="site-navigation"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+      </header>
+    </>
+  );
+}
+
+export function SiteFooter() {
+  const pathname = usePathname();
+  if (pathname.startsWith('/admin')) return null;
+
+  return (
+    <footer className="site-footer">
+      <div className="container footer-inner">
+        <div>
+          <Wordmark />
+          <p>Handmade crochet, from our studio in Nepal to you.</p>
+        </div>
+        <nav aria-label="Footer navigation">
+          {navigation.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+          <Link href="/admin">Staff studio <ArrowUpRight aria-hidden="true" size={14} /></Link>
+        </nav>
+      </div>
+    </footer>
+  );
+}

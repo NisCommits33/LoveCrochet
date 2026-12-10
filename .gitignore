@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+_bmad/custom/
+_bmad-output/
+.specify/**/local-config.yml
+.specify/**/*-config.local.yml
+.specify/workflows/runs/
+
+# Local AI tooling, not part of the site
+.agents/
+CODEX_SETUP_REPORT.md
+_bmad/

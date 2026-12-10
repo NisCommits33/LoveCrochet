@@ -1,0 +1,146 @@
+/* Extracted from app/globals.css. The --ds-* names are portable aliases. */
+:root {
+  color-scheme: light;
+  /* Primitives */
+  --ds-paper: #fcf8f3;
+  --ds-light: #fffcf9;
+  --ds-ink: #291727;
+  --ds-plum: #68264f;
+  --ds-dark-plum: #3c1a34;
+  --ds-petal: #f7edf0;
+  --ds-sage: #dae2cd;
+  --ds-oat: #f0e7e0;
+  --ds-muted: #65535d;
+  --ds-line: #e1d4da;
+  --ds-font-sans: "DM Sans", Arial, sans-serif;
+  --ds-font-serif: "Instrument Serif", Georgia, serif;
+  --ds-radius-9: 9px;
+  --ds-radius-12: 12px;
+  --ds-radius-18: 18px;
+  --ds-radius-26: 26px;
+
+  /* Semantic roles */
+  --ds-canvas: var(--ds-paper);
+  --ds-surface: var(--ds-light);
+  --ds-text: var(--ds-ink);
+  --ds-text-secondary: var(--ds-muted);
+  --ds-action: var(--ds-plum);
+  --ds-action-hover: var(--ds-dark-plum);
+  --ds-on-action: var(--ds-light);
+  --ds-surface-pink: var(--ds-petal);
+  --ds-surface-sage: var(--ds-sage);
+  --ds-surface-neutral: var(--ds-oat);
+  --ds-divider: var(--ds-line);
+  --ds-focus: #84446d;
+  --ds-field-border: #9a8390;
+  --ds-error-text: #842642;
+  --ds-error-surface: #f7e5e9;
+  --ds-error-accent: #a03553;
+  --ds-success-text: #35442a;
+  --ds-link-underline: #b799a8;
+  --ds-footer-accent: #edbfd8;
+  --ds-footer-muted: #ead6e2;
+  --ds-swatch-text: var(--ds-ink);
+  --ds-toast-surface: var(--ds-dark-plum);
+  --ds-toast-text: #f7edf0;
+  --ds-toast-info: #d9c4d0;
+  --ds-toast-success: #c4e0ac;
+  --ds-toast-error: #ffb3c4;
+  --ds-toast-warning: #f3d28a;
+  --ds-font-body: var(--ds-font-sans);
+  --ds-font-display: var(--ds-font-serif);
+  --ds-frame-max: 1280px;
+  --ds-narrow-max: 780px;
+  --ds-gutter: 16px;
+  --ds-control-min: 44px;
+  --ds-transition-fast: 160ms;
+
+  /* Component values */
+  --ds-hero-surface: var(--ds-surface-pink);
+  --ds-hero-title-size: clamp(40px, 12.5vw, 62px);
+  --ds-hero-photo-radius: 48% 48% var(--ds-radius-18) var(--ds-radius-18) / 33% 33% var(--ds-radius-18) var(--ds-radius-18);
+  --ds-hero-inset-shadow: 0 10px 25px #29172726;
+  --ds-section-title-size: clamp(39px, 7.1vw, 72px);
+  --ds-page-title-size: clamp(36px, 7vw, 64px);
+  --ds-card-media-radius: var(--ds-radius-12);
+  --ds-card-title-size: clamp(23px, 6.2vw, 30px);
+  --ds-sub-title-size: clamp(26px, 4vw, 32px);
+  --ds-small-title-size: 24px;
+  --ds-custom-surface: var(--ds-surface-sage);
+  --ds-button-fill: var(--ds-action);
+  --ds-button-text: var(--ds-on-action);
+  --ds-button-hover: var(--ds-action-hover);
+  --ds-button-radius: var(--ds-radius-26);
+  --ds-button-min: 48px;
+  --ds-button-padding: 11px 20px;
+  --ds-field-radius: var(--ds-radius-9);
+  --ds-field-min: 46px;
+  --ds-field-padding: 9px 11px;
+  --ds-summary-surface: var(--ds-surface-pink);
+  --ds-summary-radius: var(--ds-radius-18);
+  --ds-summary-padding: clamp(17px, 3vw, 30px);
+  --ds-footer-surface: var(--ds-dark-plum);
+  --ds-footer-text: var(--ds-light);
+}
+
+@media (min-width: 600px) {
+  :root {
+    --ds-gutter: 28px;
+    --ds-card-media-radius: var(--ds-radius-18);
+  }
+}
+
+@media (min-width: 760px) {
+  :root {
+    --ds-hero-title-size: clamp(54px, 6.8vw, 96px);
+  }
+}
+
+@media (min-width: 960px) {
+  :root {
+    --ds-gutter: 44px;
+    --ds-card-title-size: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ds-transition-fast: 0ms;
+  }
+}
+
+/* Dark theme is set on <html data-theme> by the theme script and toggle. Only semantic roles change; contrast was checked per pair. */
+@media all {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ds-canvas: #1b1019;
+    --ds-surface: #261823;
+    --ds-text: #f5ecf1;
+    --ds-text-secondary: #c4b2bc;
+    --ds-action: #e8b4d2;
+    --ds-action-hover: #f3cbe2;
+    --ds-on-action: #2a1024;
+    --ds-surface-pink: #33202d;
+    --ds-surface-sage: #2b3626;
+    --ds-surface-neutral: #33252f;
+    --ds-divider: #4a3844;
+    --ds-focus: #f0b8d8;
+    --ds-field-border: #8f7b88;
+    --ds-error-text: #ffb3c4;
+    --ds-error-surface: #3f1b27;
+    --ds-error-accent: #e06a88;
+    --ds-success-text: #d4e6c4;
+    --ds-link-underline: #8f7b88;
+    --ds-footer-surface: #0f070d;
+    --ds-footer-text: #f5ecf1;
+    --ds-footer-accent: #edbfd8;
+    --ds-footer-muted: #d9c4d0;
+    --ds-hero-inset-shadow: 0 10px 25px #00000066;
+    --ds-toast-surface: #f7edf0;
+    --ds-toast-text: #291727;
+    --ds-toast-info: #65535d;
+    --ds-toast-success: #35442a;
+    --ds-toast-error: #842642;
+    --ds-toast-warning: #7a4a00;
+  }
+}
