@@ -283,6 +283,7 @@ input, select, textarea {
 .variant-panel, .cart-summary {
   padding: var(--ds-summary-padding);
   background: var(--ds-summary-surface);
+  border: 1px solid var(--ds-divider);
   border-radius: var(--ds-summary-radius);
 }
 .variant-panel { border: 1px solid var(--ds-divider); }
@@ -441,7 +442,7 @@ input, select, textarea {
 .password-toggle:hover { color: var(--ds-action); background: var(--ds-surface-neutral); }
 
 .form-steps { gap: 16px; }
-.step { min-width: 0; margin: 0; padding: clamp(16px, 3vw, 24px); background: var(--ds-surface); border: 1px solid var(--ds-divider); border-radius: var(--ds-summary-radius); animation: step-in 220ms ease-out; }
+.checkout-form fieldset.step, .step { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding: clamp(16px, 3vw, 24px); background: var(--ds-surface); border: 1px solid var(--ds-divider); border-radius: var(--ds-summary-radius); animation: step-in 220ms ease-out; }
 .step[hidden] { display: none; }
 .step > legend { float: left; width: 100%; margin: 0 0 16px; padding: 0; }
 .step > legend + * { clear: both; }
