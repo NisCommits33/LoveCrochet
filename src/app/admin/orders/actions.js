@@ -1,10 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { requireAdmin } from '../../../lib/admin-auth';
 import { getCatalogDatabase } from '../../../lib/catalog-source.mjs';
 import { readOrderUpdateInput } from '../../../lib/order.mjs';
-import { ordersAvailable, updateOrder } from '../../../lib/order-repository.mjs';
+import { sendOrderEmail } from '../../../lib/order-email.mjs';
+import { listOrders, ordersAvailable, updateOrder } from '../../../lib/order-repository.mjs';
 
 export async function saveOrder(reference, currentStatus, _previous, form) {
   await requireAdmin('/admin/orders');
@@ -22,6 +24,10 @@ export async function saveOrder(reference, currentStatus, _previous, form) {
       client.release();
     }
     if (outcome.error) return outcome;
+    if (status === 'confirmed' && currentStatus !== 'confirmed') {
+      const [order] = await listOrders(database, 0, { reference, limit: 1 });
+      if (order?.email) after(() => sendOrderEmail('confirmed', order));
+    }
   } catch (failure) {
     console.error('Order could not be updated', failure.code ?? '');
     return { error: 'We could not save the order. Please try again.' };

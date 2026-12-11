@@ -142,6 +142,7 @@ export function CheckoutForm({ inventory, initialRequestKey, available, preview,
         {discount > 0 && <p className="discount-line">Member discount <strong>−{formatPrice(discount)}</strong></p>}
         {discount > 0 && <p>Items total <strong>{formatPrice(summary.subtotal - discount)}</strong></p>}
         <p className="small">Delivery fee is confirmed by the studio after you order. Nothing is charged online.</p>
+        <p className="small">Damaged or wrong item? Tell us within 7 days. See <Link href="/help#returns">returns and refunds</Link>.</p>
       </aside>
     </div>
   );

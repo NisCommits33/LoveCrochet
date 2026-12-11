@@ -85,7 +85,7 @@ export async function placeOrder(client, { requestKey, contact, destination, lin
       return await findExisting(client, requestKey, hash);
     }
     await client.query('COMMIT');
-    return { reference: rows[0].reference, discount };
+    return { reference: rows[0].reference, discount, created: true, items: snapshot.items, subtotal: snapshot.subtotal };
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     throw error;

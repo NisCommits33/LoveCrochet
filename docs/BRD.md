@@ -32,7 +32,7 @@ For ready-to-ship orders, hold stock for 24 hours from order confirmation while 
 
 The [Nepal payment gateway comparison](PAYMENT_GATEWAYS.md) shortlists hosted web checkout and order-specific QR options. The provider is still open.
 
-Custom orders require a 50% deposit. Customers can pay the remaining balance before dispatch or on delivery when the administrator offers COD. The deposit due date and cancellation or refund terms remain open.
+Custom orders require a 50% deposit. Customers can pay the remaining balance before dispatch or on delivery when the administrator offers COD. The deposit is refundable until work starts and non-refundable after. Return and refund terms are decided and published at `/help#returns`, which is the single source. The deposit due date remains open.
 
 The owner confirmed that the administrator needs to manage products and prices, ready-to-ship inventory, customer orders, custom requests, payments, and shipment status, in addition to controlling COD availability.
 

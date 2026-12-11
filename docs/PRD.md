@@ -31,7 +31,7 @@ loveCrochet is a premium handmade crochet shop serving gift buyers and people sh
 | --- | --- |
 | Gateway and payment methods | Select a provider after comparing which methods the merchant account can enable, expiry and payment status lookup, fees, settlements, and refunds. Define how staff verify manual QR and bank transfer payments and resolve late reports. [Gateway comparison](PAYMENT_GATEWAYS.md) |
 | COD eligibility | Confirm whether the admin control is store-wide, by route or method, or per order. Confirm whether carriers can collect the custom balance. |
-| Custom quote and deposit | Approve production after quote acceptance and verified deposit as the working flow. Set quote and deposit due dates and decide how to handle design changes, cancellation and refunds. |
+| Custom quote and deposit | Approve production after quote acceptance and verified deposit as the working flow. Set quote and deposit due dates and decide how to handle design changes. Cancellation and refund terms are decided; see `/help#returns`. |
 | Shipping operations | Confirm carriers, service coverage, pickup arrangements, actual rates and times, quote expiry, and handling of failed delivery or damage. [Competitor research](COMPETITOR_ANALYSIS.md#how-nepali-sellers-quote-delivery) |
 | Orders and reviews | Approve notification channels, the method for recording item receipt, guest access and account features, and the moderation policy. |
 | Launch content | Supply real product photos, prices and ranges, variants, available quantities, lead times, customer support details, and approved store policies. |

@@ -1,12 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { buildInventory, products } from '../../lib/catalog.mjs';
 import { getCatalogDatabase } from '../../lib/catalog-source.mjs';
 import { buildQuoteSnapshot } from '../../lib/delivery-quote.mjs';
 import { readOrderInput } from '../../lib/order.mjs';
 import { ordersAvailable, placeOrder } from '../../lib/order-repository.mjs';
 import { getCustomer } from '../../lib/customer-auth';
+import { sendOrderEmail } from '../../lib/order-email.mjs';
 
 export async function placeCustomerOrder(_previous, form) {
   const { value, error } = readOrderInput(form);
@@ -31,6 +33,13 @@ export async function placeCustomerOrder(_previous, form) {
     if (result.error) return result;
     revalidatePath('/', 'layout');
     revalidatePath('/admin/orders');
+    if (result.created && value.contact.email) {
+      after(() => sendOrderEmail('received', {
+        reference: result.reference, customer_name: value.contact.name, email: value.contact.email,
+        district: value.destination.district, city: value.destination.city, method: value.destination.method,
+        payment_method: value.payment, items: result.items, subtotal: result.subtotal, discount: result.discount, delivery_fee: null,
+      }));
+    }
     return { reference: result.reference, payment: value.payment, discount: result.discount };
   } catch (error) {
     console.error('Order could not be saved', error.code ?? '');

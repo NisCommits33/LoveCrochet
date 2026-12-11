@@ -77,7 +77,7 @@ export function CustomForm({ product, initialRequestKey, preview }) {
           <div><dt>Name</dt><dd>{fields.name}</dd></div>
           <div><dt>Phone</dt><dd>{fields.phone}</dd></div>
         </dl>
-        <p className="small">The studio replies with a price and timing before you pay anything.</p>
+        <p className="small">The studio replies with a price and timing before you pay anything. The 50% deposit is refundable until work starts. See <Link href="/help#returns">returns and refunds</Link>.</p>
       </Step>
       <StepActions steps={steps} pending={pending} submit={
         <button className="button" disabled={pending} type="submit">

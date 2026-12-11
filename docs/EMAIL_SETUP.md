@@ -48,3 +48,10 @@ The Site URL (step 3) must be the address the shopper uses, for example `https:/
 - A free Gmail account allows about 500 emails a day, which is plenty at launch. Google can block sign-ins it considers unusual. If that happens, sign in to Gmail once from a browser and approve the notice.
 - Emails come from a Gmail address, so some inboxes may place them in spam. For a more professional sender such as `hello@yourshop.com` later, move to a transactional provider (Resend, Brevo or Postmark all have free plans) and change only the SMTP settings above.
 - Never put the app password in this repository or in `.env` files committed to source control. It lives only in the Supabase dashboard.
+
+## Order emails
+The shop emails customers who give an address at checkout: "We received your order" right after checkout, and "Your order is confirmed" (with the delivery fee and total) when staff set the order to Confirmed in the studio. They use the same Gmail account and app password as above, read from two environment variables. Set them in Vercel (Project Settings → Environment Variables) and redeploy:
+- `GMAIL_USER` – the Gmail address
+- `GMAIL_APP_PASSWORD` – the 16-character app password
+
+Without them the emails are skipped and orders still work. A failed email never cancels an order; the error is only logged.
