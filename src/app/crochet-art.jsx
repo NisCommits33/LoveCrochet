@@ -17,14 +17,6 @@ export function CrochetArt() {
 
   return (
     <svg className="crochet-art" viewBox="0 0 400 320" aria-hidden="true" focusable="false">
-      <g className="art-floaters">
-        <path className="floater floater-1" d="M0 4c-4-9-16-4-10 5 3 4 10 8 10 8s7-4 10-8c6-9-6-14-10-5z" />
-        <path className="floater floater-2" d="M0 4c-4-9-16-4-10 5 3 4 10 8 10 8s7-4 10-8c6-9-6-14-10-5z" />
-        <path className="floater floater-3" d="M0 4c-4-9-16-4-10 5 3 4 10 8 10 8s7-4 10-8c6-9-6-14-10-5z" />
-        <circle className="spark spark-1" cx="48" cy="70" r="3" />
-        <circle className="spark spark-2" cx="352" cy="205" r="2.5" />
-        <circle className="spark spark-3" cx="330" cy="62" r="2" />
-      </g>
       <g className="art-heart">
         <image href="/brand/emblem.png" x="156" y="8" width="90" height="77" />
       </g>

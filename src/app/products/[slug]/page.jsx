@@ -69,7 +69,7 @@ export default async function ProductPage({ params }) {
       </section>
       {related.length > 0 && (
         <section className="related-products" aria-labelledby="related-heading">
-          <div className="section-heading"><h2 id="related-heading">More to explore.</h2></div>
+          <div className="section-heading"><h2 id="related-heading">More to explore</h2></div>
           <div className="product-grid">
             {related.map((item) => <ProductCard key={item.slug} product={item} />)}
           </div>

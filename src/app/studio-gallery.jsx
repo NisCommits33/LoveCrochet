@@ -17,7 +17,7 @@ export function StudioGallery({ preview = false }) {
   return (
     <section className={'container ' + (preview ? 'gallery-preview' : 'page-content')} aria-labelledby="studio-heading">
       <div className="section-heading">
-        {preview ? <h2 id="studio-heading">From the studio.</h2> : <h1 id="studio-heading">Studio gallery</h1>}
+        {preview ? <h2 id="studio-heading">From the studio</h2> : <h1 id="studio-heading">Studio gallery</h1>}
         {preview && <Link className="text-link" href="/gallery">View photo gallery <ArrowRight aria-hidden="true" size={16} /></Link>}
       </div>
       <div className="studio-grid">

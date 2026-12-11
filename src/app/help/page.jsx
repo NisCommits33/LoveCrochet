@@ -10,7 +10,7 @@ export default function HelpPage() {
   const contact = getContact();
   return (
     <section className="container home-section" style={{ maxWidth: 760 }}>
-      <h1>Payment, delivery <em>and returns.</em></h1>
+      <h1>Payment, delivery <em>and returns</em></h1>
       <h2>Payment</h2>
       <p>Nothing is charged online. At checkout you choose cash on delivery, or bank or QR transfer, in which case the studio messages you the transfer details. Custom pieces need a 50% deposit; the balance is paid before dispatch or on delivery.</p>
       <h2>Delivery</h2>

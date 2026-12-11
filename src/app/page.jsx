@@ -14,7 +14,7 @@ export default async function Home() {
       <section className="hero">
         <div className="container hero-inner">
           <div className="hero-copy">
-            <h1>Crochet<br /><em>worth keeping.</em></h1>
+            <h1>Crochet<br /><em>worth keeping</em></h1>
             <p>Handmade dolls, sweaters, and bags. Choose a piece from the collection or explore made-to-order options.</p>
             <div className="hero-actions">
               <Link className="button" href="/products">Shop the collection <ArrowRight aria-hidden="true" size={17} /></Link>
@@ -26,7 +26,7 @@ export default async function Home() {
       </section>
       <section className="container home-section" aria-labelledby="collections-heading">
         <div className="section-heading">
-          <h2 id="collections-heading">Shop by collection.</h2>
+          <h2 id="collections-heading">Shop by collection</h2>
           <Link className="text-link" href="/products">View all pieces <ArrowRight aria-hidden="true" size={16} /></Link>
         </div>
         <CollectionTiles />
@@ -34,7 +34,7 @@ export default async function Home() {
       {featured.length > 0 && (
         <section className="container home-section featured" aria-labelledby="featured-heading">
           <div className="section-heading">
-            <h2 id="featured-heading">Featured pieces.</h2>
+            <h2 id="featured-heading">Featured pieces</h2>
             <Link className="text-link" href="/products">View the collection <ArrowRight aria-hidden="true" size={16} /></Link>
           </div>
           <div className="product-grid">
@@ -45,7 +45,7 @@ export default async function Home() {
       <section id="custom-work" className="container custom-feature" tabIndex={-1} aria-labelledby="custom-work-heading">
         <img className="custom-photo" src="/editorial/craft.webp" alt="Hands working cream yarn with a crochet hook" loading="lazy" />
         <div className="custom-copy">
-          <h2 id="custom-work-heading">Made to<br /><em>your measurements.</em></h2>
+          <h2 id="custom-work-heading">Made to<br /><em>your measurements</em></h2>
           <p>Choose a color, size, or detail that makes a piece yours. Browse the collection for made-to-order options and price ranges.</p>
           <Link className="button" href="/custom">Request a custom piece <ArrowRight aria-hidden="true" size={17} /></Link>
         </div>
