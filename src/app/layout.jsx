@@ -7,6 +7,7 @@ import { CartProvider } from './storefront-cart';
 import { SiteFooter, SiteHeader } from './site-header';
 import { buildInventory } from '../lib/catalog.mjs';
 import { getCatalog } from '../lib/catalog-source.mjs';
+import { getContact, siteUrl } from '../lib/site-config.mjs';
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/dm-sans/latin-400.css';
@@ -19,7 +20,7 @@ import './admin/studio.css';
 export const metadata = {
   title: { default: 'loveCrochet · Crochet worth keeping', template: '%s · loveCrochet' },
   description: 'Shop handmade crochet dolls, sweaters, bags and more from loveCrochet in Nepal.',
-  robots: { index: false, follow: false },
+  metadataBase: new URL(siteUrl),
 };
 
 export default async function RootLayout({ children }) {
@@ -38,7 +39,7 @@ export default async function RootLayout({ children }) {
           <a className="skip-link" href="#main-content">Skip to content</a>
           <SiteHeader preview={preview} customer={customer ? { name: customer.name } : null} />
           <main id="main-content" tabIndex={-1}>{children}</main>
-          <SiteFooter />
+          <SiteFooter contact={getContact()} />
           </ToastProvider>
         </CartProvider>
       </body>

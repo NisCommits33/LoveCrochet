@@ -71,3 +71,7 @@ Apply the existing tokens, 44 px controls and 3 px focus ring. Show state with a
 The studio opens on the Work queue and links to Products and Delivery quotes from the same navigation. Navigation uses a sidebar from 960 px and a wrapping row below that width. Use Instrument Serif for page and section headings and DM Sans for lists and forms. Use text labels with status colors, visible focus indicators, and a dedicated page for each quote request so staff can save a revision and copy the customer link without leaving the request.
 
 The [mobile wireframes](../design/wireframes/MOBILE_FLOWS.md) document browsing, checkout, custom requests, and order status. Apply the same controls and status labels as those features become available.
+
+## Auth pages
+
+Sign in, forgot password, reset password and staff sign-in share `AuthShell` (`src/app/auth-shell.jsx`): an art panel beside the form card on desktop, a short banner above it on phones. The panel holds `CrochetArt` (`src/app/crochet-art.jsx`), a pure SVG/CSS loop of yarn drawing a thread while a hook works five rows of stitches, with floating hearts and sparkles. It is decorative (`aria-hidden`), uses theme tokens, and shows the finished static swatch under `prefers-reduced-motion`.

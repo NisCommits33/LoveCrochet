@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { getCustomer } from '../../../lib/customer-auth';
 import { ResetPasswordForm } from './reset-form';
+import { AuthShell } from '../../auth-shell';
 
 export const metadata = { title: 'Choose a new password' };
 
 export default async function ResetPasswordPage() {
   const customer = await getCustomer({ verify: true });
   return (
-    <div className="container page-content account-page">
+    <AuthShell>
       <div className="admin-panel admin-sign-in">
         <h1>New password</h1>
         {customer ? <>
@@ -18,6 +19,6 @@ export default async function ResetPasswordPage() {
           <Link className="button" href="/account/forgot-password">Request a new link</Link>
         </>}
       </div>
-    </div>
+    </AuthShell>
   );
 }

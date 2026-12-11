@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getCatalog } from '../lib/catalog-source.mjs';
 import { CollectionTiles } from './collection-tiles';
 import { ProductCard } from './product-card';
+import { HeroSlideshow } from './hero-slideshow';
 import { StudioGallery } from './studio-gallery';
 
 export default async function Home() {
@@ -20,14 +21,7 @@ export default async function Home() {
               <Link className="text-link" href="#custom-work">Explore custom orders <ArrowUpRight aria-hidden="true" size={15} /></Link>
             </div>
           </div>
-          <figure className="hero-photos">
-            <img className="hero-main-photo" src="/editorial/ivory-pullover-worn.webp" alt="Ivory open-stitch pullover worn with dark trousers" fetchPriority="high" />
-            <img className="hero-inset-photo" src="/editorial/ivory-pullover.webp" alt="The same ivory crochet pullover on a hanger" />
-            <figcaption className="hero-caption">
-              <span>Ivory crochet pullover</span>
-              <Link className="text-link" href="/gallery">View gallery <ArrowUpRight aria-hidden="true" size={14} /></Link>
-            </figcaption>
-          </figure>
+          <HeroSlideshow />
         </div>
       </section>
       <section className="container home-section" aria-labelledby="collections-heading">

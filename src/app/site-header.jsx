@@ -13,11 +13,16 @@ const navigation = [
   { label: 'Gallery', href: '/gallery' },
 ];
 
+const footerLinks = [...navigation, { label: 'Payment & delivery', href: '/help' }];
+
 export function Wordmark({ href = '/', studio = false }) {
   return (
     <Link className="wordmark" href={href} aria-label={studio ? 'loveCrochet Studio' : 'loveCrochet home'}>
-      <span className="wordmark-lettering" aria-hidden="true">
-        <span>love</span><i>crochet</i><span className="wordmark-wear">wear</span><i>crochet</i>
+      <img className="wordmark-emblem" src="/brand/emblem.png" alt="" width="40" height="34" />
+      <span className="wordmark-text">
+        <span className="wordmark-lettering" aria-hidden="true">
+          <span>love</span><i>crochet</i><span className="wordmark-wear">wear</span><i>crochet</i>
+        </span>
       </span>
       {studio && <span className="studio-label">Studio</span>}
     </Link>
@@ -77,9 +82,10 @@ export function SiteHeader({ preview, customer }) {
                 {label}
               </Link>
             ))}
+            <div className="nav-theme"><ThemeToggle label /></div>
           </nav>
           <div className="header-actions">
-            <ThemeToggle />
+            <span className="header-theme"><ThemeToggle /></span>
             <Link className="header-bag" href={customer ? '/account' : '/account/sign-in'} aria-label={customer ? 'Your account, ' + customer.name : 'Sign in'} onClick={closeMenu}>
               <User aria-hidden="true" size={18} strokeWidth={1.55} />
               {customer && <span className="account-name">{customer.name.split(' ')[0]}</span>}
@@ -103,7 +109,7 @@ export function SiteHeader({ preview, customer }) {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ contact = [] }) {
   const pathname = usePathname();
   if (pathname.startsWith('/admin')) return null;
 
@@ -115,9 +121,13 @@ export function SiteFooter() {
           <p>Handmade crochet, from our studio in Nepal to you.</p>
         </div>
         <nav aria-label="Footer navigation">
-          {navigation.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
-          <Link href="/admin">Staff studio <ArrowUpRight aria-hidden="true" size={14} /></Link>
+          {footerLinks.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
         </nav>
+        {contact.length > 0 && (
+          <nav aria-label="Contact">
+            {contact.map((item) => <a key={item.href} href={item.href} {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{item.label}</a>)}
+          </nav>
+        )}
       </div>
     </footer>
   );
