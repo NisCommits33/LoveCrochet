@@ -38,6 +38,8 @@ export function Step({ steps, index, title, hideTitle = false, disabled = false,
 }
 
 // Back and Next, with the form's own submit button(s) on the last step. extra renders on every step.
+// The key keeps Next a separate element. Without it React turns the pressed button into the submit button,
+// and the same press submits the form before the last step is seen.
 export function StepActions({ steps, submit, extra, pending = false }) {
   return (
     <div className="step-actions">
@@ -48,7 +50,7 @@ export function StepActions({ steps, submit, extra, pending = false }) {
       )}
       {extra}
       {steps.isLast ? submit : (
-        <button type="button" className="button step-next" data-step-action onClick={steps.next}>
+        <button key="next" type="button" className="button step-next" data-step-action onClick={steps.next}>
           Next <ArrowRight size={16} aria-hidden="true" />
         </button>
       )}
