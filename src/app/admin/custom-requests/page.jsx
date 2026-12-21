@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Download } from 'lucide-react';
 import { requireAdmin } from '../../../lib/admin-auth';
-import { categories } from '../../../lib/catalog.mjs';
+import { categories, formatPrice } from '../../../lib/catalog.mjs';
 import { getCatalogDatabase } from '../../../lib/catalog-source.mjs';
 import { customRequestsAvailable, getCustomRequest, listCustomRequests } from '../../../lib/custom-request-repository.mjs';
-import { studioListHref, studioListParams, studioPageSize } from '../../../lib/studio-list.mjs';
-import { loadStudioData, StudioHeading, StudioPage, StudioPagination } from '../studio';
+import { customQuotesAvailable, listCustomQuotes } from '../../../lib/custom-quote-repository.mjs';
+import { customQuoteToday, formatCustomCompletion } from '../../../lib/custom-quote.mjs';
+import { quoteStatuses, studioListHref, studioListParams, studioPageSize } from '../../../lib/studio-list.mjs';
+import { loadStudioData, StudioHeading, StudioPage, StudioPagination, StudioStatus } from '../studio';
+import { CustomQuoteForm } from './quote-form';
 
 const queuePath = '/admin/custom-requests';
 const dateFormat = new Intl.DateTimeFormat('en-NP', { timeZone: 'Asia/Kathmandu', dateStyle: 'medium', timeStyle: 'short' });
@@ -13,6 +16,37 @@ export const metadata = { title: 'Custom requests' };
 
 function collectionName(category) {
   return categories.find(({ id }) => id === category)?.name ?? category;
+}
+
+function CustomQuotes({ reference, quotes }) {
+  const [latest, ...history] = quotes;
+  return (
+    <section className="studio-card studio-quote-offer" aria-labelledby="custom-quote-heading">
+      <h2 id="custom-quote-heading">Custom quote</h2>
+      {latest && (
+        <>
+          <StudioStatus value={latest.accepted_at ? 'accepted' : latest.expired ? 'expired' : 'awaiting-acceptance'} labels={quoteStatuses} />
+          <p>{formatPrice(latest.price)} · Estimated completion {formatCustomCompletion(latest.completion_date)}</p>
+        </>
+      )}
+      {history.length > 0 && (
+        <details>
+          <summary>Quote history</summary>
+          <ol className="studio-quote-items">
+            {[latest, ...history].map((offer) => (
+              <li key={offer.revision}><div>
+                <strong>Revision {offer.revision} · {formatPrice(offer.price)}</strong>
+                <p>Estimated completion {formatCustomCompletion(offer.completion_date)}</p>
+                {offer.accepted_at && <p>Accepted {dateFormat.format(new Date(offer.accepted_at))}</p>}
+                <p className="custom-design-notes">{offer.terms}</p>
+              </div></li>
+            ))}
+          </ol>
+        </details>
+      )}
+      <CustomQuoteForm request={reference} quote={latest} minDate={customQuoteToday()} />
+    </section>
+  );
 }
 
 export default async function CustomRequestsPage({ searchParams }) {
@@ -24,9 +58,11 @@ export default async function CustomRequestsPage({ searchParams }) {
   const data = await loadStudioData(async () => {
     const database = getCatalogDatabase();
     if (!database || !await customRequestsAvailable(database)) return { available: false };
-    return reference
-      ? { available: true, request: await getCustomRequest(database, reference) }
-      : { available: true, requests: await listCustomRequests(database, (page - 1) * studioPageSize) };
+    const canQuote = await customQuotesAvailable(database);
+    if (!reference) return { available: true, canQuote, requests: await listCustomRequests(database, (page - 1) * studioPageSize, canQuote) };
+    const request = await getCustomRequest(database, reference);
+    const quotes = canQuote && request ? await listCustomQuotes(database, reference) : [];
+    return { available: true, canQuote, request, quotes };
   });
   const request = data?.request;
 
@@ -58,6 +94,8 @@ export default async function CustomRequestsPage({ searchParams }) {
                 <p className="custom-design-notes">{request.design}</p>
                 {request.has_photo && <a className="text-link" href={queuePath + '/' + reference + '/photo'}><Download size={16} aria-hidden="true" /> Download reference photo</a>}
               </section>
+              {data.canQuote ? <CustomQuotes reference={reference} quotes={data.quotes} /> :
+                <p className="studio-state studio-quote-offer">Custom quote creation will be available after the database update.</p>}
             </div>
           ) : <p className="studio-state">This custom request could not be found.</p>
         ) : <>
@@ -69,6 +107,7 @@ export default async function CustomRequestsPage({ searchParams }) {
                     <Link className="studio-row-title" href={studioListHref(queuePath, { page, request: item.reference })}>{item.reference}</Link>
                     <p>{item.product_name ?? collectionName(item.category)} · {dateFormat.format(new Date(item.created_at))}</p>
                   </div>
+                  {data.canQuote && <StudioStatus value={item.quote_status} labels={quoteStatuses} />}
                   <Link className="text-link studio-row-action" href={studioListHref(queuePath, { page, request: item.reference })} aria-label={'Open request ' + item.reference}>
                     Open request <ArrowRight size={16} aria-hidden="true" />
                   </Link>

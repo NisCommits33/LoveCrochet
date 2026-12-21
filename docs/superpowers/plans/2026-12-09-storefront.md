@@ -37,4 +37,5 @@ Verified on 9 December 2026. All three cart tests passed. Next.js built the home
 4. Add custom requests and quotes, fulfilment and item receipt, verified reviews, moderation and operational recovery. Complete launch verification and obtain deployment approval.
    - [x] Build the guest custom request form, optional private reference photo, immediate reference and protected staff queue.
    - [x] Verify custom intake is enabled in Supabase and browser roles cannot read submitted requests directly.
-   - [ ] Add staff pricing, timing and customer approval of custom quotes. Payment and deposit collection are deferred.
+   - [x] Add staff pricing, estimated completion dates, terms, quote history, and customer approval through a private link.
+   - [ ] Enable custom quote creation in hosted Supabase after authorization for migration 006. Payment and deposit collection are deferred.

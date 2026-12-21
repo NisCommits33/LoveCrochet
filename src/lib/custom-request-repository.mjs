@@ -30,10 +30,20 @@ export async function submitCustomRequest(database, input, product) {
     : { error: 'This request was already submitted. Open a new form to make another request.' };
 }
 
-export async function listCustomRequests(database, offset) {
+export async function listCustomRequests(database, offset, includeQuotes = false) {
+  const status = includeQuotes
+    ? `CASE WHEN o.accepted_at IS NOT NULL THEN 'accepted'
+             WHEN r.quote_revision = 0 THEN 'needs-quote'
+             WHEN o.expires_at <= now() THEN 'expired'
+             ELSE 'awaiting-acceptance' END`
+    : "'needs-quote'";
+  const offerJoin = includeQuotes
+    ? 'LEFT JOIN public.custom_quote_offer o ON o.request_key = r.request_key AND o.revision = r.quote_revision'
+    : '';
   const { rows } = await database.query(`
-    SELECT reference, category, product_name, created_at
-    FROM public.custom_request ORDER BY created_at DESC, reference DESC LIMIT $1 OFFSET $2
+    SELECT r.reference, r.category, r.product_name, r.created_at, ${status} AS quote_status
+    FROM public.custom_request r ${offerJoin}
+    ORDER BY r.created_at DESC, r.reference DESC LIMIT $1 OFFSET $2
   `, [studioPageSize + 1, offset]);
   return rows;
 }
