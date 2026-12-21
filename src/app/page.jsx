@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { getCatalog } from '../lib/catalog-source.mjs';
+import { getCatalogOrEmpty } from '../lib/catalog-source.mjs';
 import { CollectionJourney } from './collection-journey';
 import { ProductCard } from './product-card';
 import { HeroSlideshow } from './hero-slideshow';
@@ -8,7 +8,7 @@ import { StudioGallery } from './studio-gallery';
 import { YarnTrail } from './yarn-trail';
 
 export default async function Home() {
-  const { products, preview } = await getCatalog();
+  const { products, preview } = await getCatalogOrEmpty();
   const featured = preview ? [products[0], products[1], products[5]] : products.slice(0, 3);
   return (
     <>

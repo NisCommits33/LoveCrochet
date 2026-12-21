@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -46,4 +47,15 @@ export const getCatalog = cache(async () => {
   const database = getCatalogDatabase();
   if (!database) return { products: previewProducts, preview: true };
   return { products: await readPublishedProducts(database), preview: false };
+});
+
+// For pages that are still useful without products when the database cannot be reached.
+export const getCatalogOrEmpty = cache(async () => {
+  try {
+    return await getCatalog();
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error('Storefront inventory could not be loaded', error.code ?? '');
+    return { products: [], preview: false };
+  }
 });

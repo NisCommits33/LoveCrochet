@@ -1,4 +1,3 @@
-import { unstable_rethrow } from 'next/navigation';
 import { ToastProvider } from './toast';
 import { getCustomer } from '../lib/customer-auth';
 import { InlineScript } from './inline-script';
@@ -6,7 +5,7 @@ import { themeScript } from './theme-toggle';
 import { CartProvider } from './storefront-cart';
 import { SiteFooter, SiteHeader } from './site-header';
 import { buildInventory } from '../lib/catalog.mjs';
-import { getCatalog } from '../lib/catalog-source.mjs';
+import { getCatalogOrEmpty } from '../lib/catalog-source.mjs';
 import { getContact, siteUrl } from '../lib/site-config.mjs';
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
@@ -26,11 +25,7 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  const { products, preview } = await getCatalog().catch((error) => {
-    unstable_rethrow(error);
-    console.error('Storefront inventory could not be loaded', error.code ?? '');
-    return { products: [], preview: false };
-  });
+  const { products, preview } = await getCatalogOrEmpty();
   const customer = await getCustomer();
   return (
     <html lang="en" suppressHydrationWarning>
