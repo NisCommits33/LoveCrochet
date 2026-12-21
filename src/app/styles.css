@@ -633,3 +633,33 @@ li[data-state="current"] .step-name { color: var(--ds-text); }
   .journey-copy { padding-top: 16px; }
   .journey-copy p { margin: 12px 0; font-size: 1rem; }
 }
+
+/* Saved pieces */
+.product-card { position: relative; }
+.save-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--ds-divider); border-radius: 50%; color: var(--ds-action); background: var(--ds-surface); cursor: pointer; transition: background var(--ds-transition-fast); }
+.save-button:hover { background: var(--ds-surface-pink); }
+.save-button[aria-pressed="true"] svg { fill: currentColor; }
+.product-card > .save-button { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
+.save-button-label { display: inline-flex; align-self: flex-start; gap: 8px; align-items: center; width: auto; margin-block: 0; padding-inline: 16px 18px; border-color: var(--ds-field-border); border-radius: var(--ds-button-radius); font: 600 13px var(--ds-font-body); }
+@media (prefers-reduced-motion: reduce) { .save-button { transition: none; } }
+
+/* Making-of story, size guide and stock emails on the product page */
+.making-story { padding-block: 14px; border-top: 1px solid var(--ds-divider); }
+.making-story h2 { margin-bottom: 6px; font-size: var(--ds-small-title-size); line-height: 1.15; }
+.making-hours { margin: 0 0 6px; }
+.making-text, .gift-note { white-space: pre-line; overflow-wrap: anywhere; }
+.making-text { margin: 0; color: var(--ds-text-secondary); }
+.size-guide summary { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; color: var(--ds-action); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.size-guide summary::-webkit-details-marker { display: none; }
+.size-guide table { width: 100%; margin-bottom: 12px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.size-guide caption { padding-bottom: 6px; color: var(--ds-text-secondary); font-size: 13px; text-align: start; }
+.size-guide :is(th, td) { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--ds-divider); text-align: start; }
+.restock-form { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--ds-divider); }
+
+/* Gift options at checkout */
+.gift-options { margin-bottom: 18px; }
+.gift-details { margin-top: 14px; }
+.checkout-form .check-row { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 0; font-weight: 400; cursor: pointer; }
+.checkout-form .check-row input { flex: 0 0 20px; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--ds-action); }
+.gift-details .checkout-field-pair { margin-top: 8px; }
+.gift-payment-note { margin: 12px 0 0; }

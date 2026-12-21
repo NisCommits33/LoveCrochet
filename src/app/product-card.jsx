@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { SaveButton } from './saved-pieces';
 import { categories, formatPrice, formatRange, productPricing } from '../lib/catalog.mjs';
 
 export function ProductCard({ product }) {
@@ -33,6 +34,7 @@ export function ProductCard({ product }) {
           <span className="product-card-action">View options <ArrowUpRight aria-hidden="true" size={14} /></span>
         </div>
       </Link>
+      <SaveButton slug={product.slug} name={product.name} />
     </article>
   );
 }

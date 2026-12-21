@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, Eye } from 'lucide-react';
 import { requireAdmin } from '../../../../lib/admin-auth';
 import { readAdminProduct } from '../../../../lib/admin-catalog-repository.mjs';
 import { formatPrice, formatRange } from '../../../../lib/catalog.mjs';
+import { shopExtrasAvailable } from '../../../../lib/restock-repository.mjs';
 import { getCatalogDatabase } from '../../../../lib/catalog-source.mjs';
 import { saveProduct } from '../../actions';
 import { ProductForm } from '../../forms';
@@ -19,7 +20,7 @@ export default async function EditProductPage({ params, searchParams }) {
   const { saved, preview } = await searchParams;
   const data = await loadStudioData(async () => {
     const database = getCatalogDatabase();
-    return database && { product: await readAdminProduct(database, slug) };
+    return database && { product: await readAdminProduct(database, slug), story: await shopExtrasAvailable(database) };
   });
   if (!data) return (
     <StudioPage section="products">
@@ -28,7 +29,7 @@ export default async function EditProductPage({ params, searchParams }) {
       <Link className="text-link" href="/admin/products">Back to products</Link>
     </StudioPage>
   );
-  const { product } = data;
+  const { product, story } = data;
   if (!product) notFound();
 
   if (preview === '1') {
@@ -54,6 +55,8 @@ export default async function EditProductPage({ params, searchParams }) {
               </section>
             )}
             {product.customMin !== null && <p>Made to order · {formatRange([product.customMin, product.customMax])}</p>}
+            {product.makingHours && <p>Hours to make · {product.makingHours}</p>}
+            {product.makingStory && <p className="making-text">{product.makingStory}</p>}
             {product.material && <p>Materials · {product.material}</p>}
             {product.care && <p>Care · {product.care}</p>}
           </div>
@@ -71,7 +74,7 @@ export default async function EditProductPage({ params, searchParams }) {
         {product.status === 'published' && <Link className="text-link" href={'/products/' + product.slug}>View published listing <ArrowUpRight size={16} aria-hidden="true" /></Link>}
       </StudioHeading>
       {saved === '1' && <SavedToast message={'Product saved as ' + product.status} />}
-      <ProductForm key={product.slug + '-' + product.status} product={product} save={saveProduct.bind(null, product.slug)} />
+      <ProductForm key={product.slug + '-' + product.status} product={product} story={story} save={saveProduct.bind(null, product.slug)} />
     </StudioPage>
   );
 }

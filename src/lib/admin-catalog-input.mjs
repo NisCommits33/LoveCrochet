@@ -13,10 +13,10 @@ function text(value, label, maximum, required = false) {
   return cleaned;
 }
 
-function integer(value, label, min) {
+function integer(value, label, min, max = 2147483647) {
   const number = /^\d+$/.test(value) ? Number(value) : NaN;
-  if (!Number.isInteger(number) || number < min || number > 2147483647) {
-    throw new ProductInputError(label + ' must be a whole number of at least ' + min + '.');
+  if (!Number.isInteger(number) || number < min || number > max) {
+    throw new ProductInputError(label + ' must be a whole number ' + (max === 2147483647 ? 'of at least ' + min : 'from ' + min + ' to ' + max) + '.');
   }
   return number;
 }
@@ -78,5 +78,7 @@ export function validateProductInput(input, status) {
   return {
     slug, name, category, status, description, coverUrl, coverAlt, customMin, customMax, variants,
     material: text(input.material, 'Materials', 250), care: text(input.care, 'Care', 500),
+    makingHours: input.makingHours ? integer(input.makingHours, 'Hours to make', 1, 2000) : null,
+    makingStory: text(input.makingStory, 'Making story', 1500),
   };
 }

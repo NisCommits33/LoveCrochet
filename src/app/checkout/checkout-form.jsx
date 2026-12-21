@@ -6,7 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import { cartSummary } from '../../lib/cart.mjs';
 import { formatPrice } from '../../lib/catalog.mjs';
 import { deliveryMethods } from '../../lib/delivery-quote.mjs';
-import { paymentMethods } from '../../lib/order.mjs';
+import { giftNoteLength, paymentMethods } from '../../lib/order.mjs';
 import { computeMemberDiscount, describeDiscount } from '../../lib/member-discount.mjs';
 import { useStorefrontCart } from '../storefront-cart';
 import { placeCustomerOrder } from './actions';
@@ -21,11 +21,12 @@ const paymentNotes = {
   transfer: 'The studio will message you bank or QR transfer details.',
 };
 
-export function CheckoutForm({ inventory, initialRequestKey, available, preview, member }) {
+export function CheckoutForm({ inventory, initialRequestKey, available, gifts, preview, member }) {
   const { cart, setCart } = useStorefrontCart();
   const [requestKey] = useState(initialRequestKey);
   const [result, submitAction, pending] = useActionState(placeCustomerOrder, {});
-  const [details, setDetails] = useState({ name: member?.customer?.name ?? '', phone: '', email: member?.customer?.email ?? '', district: '', city: '', method: '', payment: 'cod' });
+  const [details, setDetails] = useState({ name: member?.customer?.name ?? '', phone: '', email: member?.customer?.email ?? '', district: '', city: '', method: '', payment: 'cod',
+    gift: false, giftNote: '', giftWrap: false, giftRecipient: false, recipientName: '', recipientPhone: '' });
   const confirmation = useRef(null);
   const steps = useSteps(['Contact', 'Delivery', 'Payment']);
   const requiredFields = useRequiredFields({ onStep: steps.go });
@@ -62,9 +63,13 @@ export function CheckoutForm({ inventory, initialRequestKey, available, preview,
   const eligible = Boolean(member?.customer && !member.used);
   const discount = eligible ? computeMemberDiscount(member.settings, summary.subtotal) : 0;
 
+  const toRecipient = details.gift && details.giftRecipient;
+  // Cash on delivery would ask the person receiving the gift to pay.
+  const payment = toRecipient ? 'transfer' : details.payment;
+
   function updateDetails(event) {
-    const { name, value } = event.target;
-    setDetails((current) => ({ ...current, [name]: value }));
+    const { name, type, checked, value } = event.target;
+    setDetails((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
   }
 
   return (
@@ -92,9 +97,26 @@ export function CheckoutForm({ inventory, initialRequestKey, available, preview,
             <Field label="Email" optional hint="For a copy of your order."><input name="email" type="email" autoComplete="email" maxLength={254} value={details.email} onChange={updateDetails} /></Field>
           </Step>
           <Step steps={steps} index={1} title="Delivery in Nepal" disabled={pending}>
+            {gifts && <div className="gift-options">
+              <label className="sale-type-option">
+                <input type="checkbox" name="gift" value="1" checked={details.gift} onChange={updateDetails} />
+                <span><strong>This is a gift</strong><span>Add a note, free wrapping, or send it to someone else.</span></span>
+              </label>
+              {details.gift && <div className="gift-details">
+                <Field label="Gift note" optional hint="We write this on a card." counter={{ value: details.giftNote, max: giftNoteLength }}>
+                  <textarea name="giftNote" rows={3} maxLength={giftNoteLength} value={details.giftNote} onChange={updateDetails} />
+                </Field>
+                <label className="check-row"><input type="checkbox" name="giftWrap" value="1" checked={details.giftWrap} onChange={updateDetails} /> Wrap it as a gift, free</label>
+                <label className="check-row"><input type="checkbox" name="giftRecipient" value="1" checked={details.giftRecipient} onChange={updateDetails} /> Send it to someone else</label>
+                {toRecipient && <div className="checkout-field-pair">
+                  <Field label="Receiver’s name" required><input name="recipientName" autoComplete="off" required maxLength={120} value={details.recipientName} onChange={updateDetails} /></Field>
+                  <Field label="Receiver’s phone" required hint="The carrier calls this number."><input name="recipientPhone" type="tel" inputMode="tel" autoComplete="off" required maxLength={32} value={details.recipientPhone} onChange={updateDetails} /></Field>
+                </div>}
+              </div>}
+            </div>}
             <div className="checkout-field-pair">
-              <Field label="District" required hint="For example, Kathmandu."><input name="district" autoComplete="shipping address-level1" required maxLength={80} value={details.district} onChange={updateDetails} /></Field>
-              <Field label="City or municipality" required><input name="city" autoComplete="shipping address-level2" required maxLength={120} value={details.city} onChange={updateDetails} /></Field>
+              <Field label={toRecipient ? 'Receiver’s district' : 'District'} required hint="For example, Kathmandu."><input name="district" autoComplete="shipping address-level1" required maxLength={80} value={details.district} onChange={updateDetails} /></Field>
+              <Field label={toRecipient ? 'Receiver’s city or municipality' : 'City or municipality'} required><input name="city" autoComplete="shipping address-level2" required maxLength={120} value={details.city} onChange={updateDetails} /></Field>
             </div>
             <Field label="Delivery method" required hint="The studio confirms the delivery fee after you order.">
               <select name="method" required value={details.method} onChange={updateDetails}>
@@ -107,17 +129,19 @@ export function CheckoutForm({ inventory, initialRequestKey, available, preview,
             <dl className="step-recap">
               <div><dt>Name</dt><dd>{details.name}</dd></div>
               <div><dt>Phone</dt><dd>{details.phone}</dd></div>
-              <div><dt>Deliver to</dt><dd>{details.city}, {details.district}</dd></div>
+              <div><dt>Deliver to</dt><dd>{toRecipient && details.recipientName + ', '}{details.city}, {details.district}</dd></div>
               <div><dt>Method</dt><dd>{deliveryMethods[details.method]}</dd></div>
+              {details.gift && <div><dt>Gift</dt><dd>{[details.giftWrap && 'Wrapped', details.giftNote.trim() && 'Note included'].filter(Boolean).join(', ') || 'No wrapping or note'}</dd></div>}
             </dl>
             <div className="sale-type">
-              {Object.entries(paymentMethods).map(([value, label]) => (
+              {Object.entries(paymentMethods).filter(([value]) => !toRecipient || value === 'transfer').map(([value, label]) => (
                 <label key={value} className="sale-type-option">
-                  <input type="radio" name="payment" value={value} checked={details.payment === value} onChange={updateDetails} />
+                  <input type="radio" name="payment" value={value} checked={payment === value} onChange={updateDetails} />
                   <span><strong>{label}</strong><span>{paymentNotes[value]}</span></span>
                 </label>
               ))}
             </div>
+            {toRecipient && <p className="small gift-payment-note">Cash on delivery isn’t offered here, because the person receiving the gift would have to pay.</p>}
           </Step>
           <StepActions steps={steps} pending={pending} submit={
             <button className="button" type="submit" disabled={pending}>

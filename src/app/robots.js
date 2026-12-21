@@ -6,7 +6,7 @@ export default function robots() {
     return { rules: { userAgent: '*', disallow: '/' } };
   }
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/account', '/auth', '/cart', '/checkout', '/delivery-quote', '/delivery-quotes'] },
+    rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/account', '/auth', '/cart', '/saved', '/checkout', '/delivery-quote', '/delivery-quotes'] },
     sitemap: siteUrl + '/sitemap.xml',
   };
 }

@@ -49,10 +49,10 @@ export function SignInForm({ destination }) {
 
 const baseFields = {
   name: '', slug: '', category: '', description: '', material: '', care: '',
-  coverUrl: '', coverAlt: '', customMin: '', customMax: '',
+  coverUrl: '', coverAlt: '', customMin: '', customMax: '', makingHours: '', makingStory: '',
 };
 
-export function ProductForm({ product, save }) {
+export function ProductForm({ product, save, story = false }) {
   const chosenPhoto = useRef(null);
   // React clears file inputs after each submit, so the prepared photo is kept here and added to every submit.
   const [state, action, pending] = useActionState(async (previous, formData) => {
@@ -130,6 +130,10 @@ export function ProductForm({ product, save }) {
           <Field label="Materials" optional hint="For example, 100% cotton yarn.">{input('material', { maxLength: 250 })}</Field>
           <Field label="Care instructions" optional>{input('care', { maxLength: 500 })}</Field>
         </div>
+        {story && <>
+          <Field label="Hours to make" optional hint="Shown on the product page, for example 14 hours of hand crochet.">{input('makingHours', { type: 'number', min: 1, max: 2000, inputMode: 'numeric' })}</Field>
+          <Field label="How it was made" optional hint="A few sentences on the yarn, the stitches or the idea." counter={{ value: fields.makingStory, max: 1500 }}><textarea name="makingStory" value={fields.makingStory} maxLength={1500} onChange={onChange} rows={4} /></Field>
+        </>}
       </fieldset>
 
       </Step>

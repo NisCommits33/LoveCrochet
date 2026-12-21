@@ -16,6 +16,10 @@ Map scenarios to approved requirements. Plan checks for customer and administrat
 | ORD-01, INV-01 | Submit a stale price or quantity and confirm rejection. Retry a valid submission and confirm that it returns the same reference. Check that the inventory count stays the same for a quote request. |
 | ADM-02 | Verify that signed-out visitors cannot open the staff quote queue and Supabase browser roles cannot read quote requests directly. |
 | Q-01 | Check 320 px and the 600, 760, and 960 px layout breakpoints. Open the mobile menu with the keyboard, confirm focus moves into it, and press Escape to return focus. Check the gallery and reduced-motion setting. |
+| ORD-01 | On every multi-step form, press Next with the mouse and with Enter until the last step. Confirm the last step appears and nothing is submitted until its own button is pressed. |
+| ORD-01 | Mark an order as a gift with a note and wrapping, then send it to someone else. Confirm the receiver's details are required, only bank or QR transfer is offered, and staff see the gift details. |
+| CAT-01 | Save a piece from a card and from its page. Confirm it appears on Saved after a reload and can be removed. |
+| CAT-01 | Choose a sold-out option and ask for a stock email. Restock it in the studio and confirm one email arrives and the request is deleted. |
 
 This verification covers browsing, bag interaction, delivery quote requests, and customer acceptance. Order placement and payments have separate acceptance checks.
 

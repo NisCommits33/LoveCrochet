@@ -2,10 +2,22 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import { buildInventory, categories, formatRange } from '../../../lib/catalog.mjs';
-import { getCatalog } from '../../../lib/catalog-source.mjs';
+import { getCatalog, getCatalogDatabase } from '../../../lib/catalog-source.mjs';
+import { isMailConfigured } from '../../../lib/mailer.mjs';
+import { shopExtrasAvailable } from '../../../lib/restock-repository.mjs';
 import { VariantPicker } from '../../storefront-cart';
 import { ProductCard } from '../../product-card';
 import { ProductPhoto } from '../../product-photo';
+import { SaveButton } from '../../saved-pieces';
+import { SizeGuide } from '../../size-guide';
+import { RestockForm } from './restock-form';
+
+// Stock emails are offered only when they can be stored and sent.
+async function restockEmailsAvailable(product) {
+  const database = getCatalogDatabase();
+  if (!database || !isMailConfigured() || product.variants.every((variant) => variant.stock > 0)) return false;
+  return shopExtrasAvailable(database).catch(() => false);
+}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -27,6 +39,7 @@ export default async function ProductPage({ params }) {
   const { products } = await getCatalog();
   const product = products.find((item) => item.slug === slug);
   if (!product) notFound();
+  const restock = await restockEmailsAvailable(product);
   const category = categories.find((item) => item.id === product.category);
   const related = products.filter((item) => item.slug !== slug)
     .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
@@ -51,13 +64,22 @@ export default async function ProductPage({ params }) {
           <h1>{product.name}</h1>
           <p>{product.description}</p>
           {product.variants.length > 0 ? (
-            <VariantPicker key={product.slug} variants={product.variants} inventory={buildInventory(products)} />
+            <VariantPicker key={product.slug} variants={product.variants} inventory={buildInventory(products)}
+              guide={<SizeGuide category={product.category} />} restock={restock ? RestockForm : undefined} />
           ) : product.customRange && (
             <section className="variant-panel" aria-labelledby="custom-heading">
               <h2 id="custom-heading">Made to order</h2>
               <p className="variant-price"><strong>{formatRange(product.customRange)}</strong><span className="availability">Made just for you</span></p>
               <p className="small">Choose your colors, size and design. The studio replies with an exact quote and timing before you pay anything.</p>
               <Link className="button" href={'/custom?product=' + encodeURIComponent(product.slug)}>Request customization</Link>
+            </section>
+          )}
+          <SaveButton slug={product.slug} name={product.name} label />
+          {(product.makingHours || product.makingStory) && (
+            <section className="making-story" aria-labelledby="making-heading">
+              <h2 id="making-heading">How it was made</h2>
+              {product.makingHours && <p className="making-hours"><strong>{product.makingHours}</strong> {product.makingHours === 1 ? 'hour' : 'hours'} of hand crochet</p>}
+              {product.makingStory && <p className="making-text">{product.makingStory}</p>}
             </section>
           )}
           {(product.material || product.care) && (

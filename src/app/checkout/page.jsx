@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { buildInventory } from '../../lib/catalog.mjs';
 import { getCatalog, getCatalogDatabase } from '../../lib/catalog-source.mjs';
 import { ordersAvailable } from '../../lib/order-repository.mjs';
+import { shopExtrasAvailable } from '../../lib/restock-repository.mjs';
 import { getCustomer } from '../../lib/customer-auth';
 import { hasUsedMemberDiscount, memberAccountsAvailable, readDiscountSettings } from '../../lib/member-discount-repository.mjs';
 import { CheckoutForm } from './checkout-form';
@@ -14,6 +15,7 @@ export default async function CheckoutPage() {
   const { products, preview } = await getCatalog();
   const database = getCatalogDatabase();
   const available = preview || (database && await ordersAvailable(database));
+  const gifts = preview || Boolean(database && await shopExtrasAvailable(database));
   const customer = await getCustomer();
   let member = null;
   try {
@@ -36,7 +38,7 @@ export default async function CheckoutPage() {
         <h1>Guest checkout</h1>
         <p>{preview ? 'Place a demo order to try the flow. Nothing is saved or charged.' : 'Place your order now. The studio confirms your delivery fee and payment with you before dispatch.'}</p>
       </div>
-      <CheckoutForm inventory={buildInventory(products)} initialRequestKey={randomUUID()} available={available} preview={preview} member={member} />
+      <CheckoutForm inventory={buildInventory(products)} initialRequestKey={randomUUID()} available={available} gifts={gifts} preview={preview} member={member} />
     </div>
   );
 }

@@ -11,6 +11,7 @@ const navigation = [
   { label: 'Collection', href: '/products' },
   { label: 'Custom orders', href: '/custom' },
   { label: 'Gallery', href: '/gallery' },
+  { label: 'Saved', href: '/saved' },
 ];
 
 const helpLinks = [

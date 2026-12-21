@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { shopExtrasAvailable } from './restock-repository.mjs';
 
 export async function listAdminProducts(database, { query = '', category = '', status = '', offset = 0, limit = null } = {}) {
   const { rows } = await database.query(`
@@ -19,8 +20,9 @@ export async function listAdminProducts(database, { query = '', category = '', s
 export async function readAdminProduct(database, slug) {
   const product = await database.query(`
     SELECT slug, name, category_id AS category, status, description, material, care,
-           cover_url AS "coverUrl", cover_alt AS "coverAlt", custom_min AS "customMin", custom_max AS "customMax"
-    FROM public.catalog_product WHERE slug = $1
+           cover_url AS "coverUrl", cover_alt AS "coverAlt", custom_min AS "customMin", custom_max AS "customMax",
+           (to_jsonb(p) ->> 'making_hours')::integer AS "makingHours", COALESCE(to_jsonb(p) ->> 'making_story', '') AS "makingStory"
+    FROM public.catalog_product p WHERE slug = $1
   `, [slug]);
   if (!product.rows.length) return null;
 
@@ -52,6 +54,10 @@ export async function saveAdminProduct(database, product, existingSlug) {
           cover_url, cover_alt, custom_min, custom_max)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
       `, values);
+    }
+
+    if (await shopExtrasAvailable(database)) {
+      await database.query('UPDATE public.catalog_product SET making_hours = $2, making_story = $3 WHERE slug = $1', [values[0], product.makingHours, product.makingStory]);
     }
 
     await database.query('UPDATE public.catalog_variant SET active = false WHERE product_slug = $1 AND active', [values[0]]);

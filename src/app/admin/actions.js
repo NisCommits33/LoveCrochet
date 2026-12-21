@@ -3,9 +3,11 @@
 import { readProductPhoto, saveProductPhoto, uploadedPhotoUrl } from '../../lib/product-photo.mjs';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { adminSignInDestination, isAdminConfigured, requireAdmin } from '../../lib/admin-auth';
 import { isAllowedAdmin, ProductInputError, validateProductInput } from '../../lib/admin-catalog-input.mjs';
 import { saveAdminProduct } from '../../lib/admin-catalog-repository.mjs';
+import { sendRestockEmails } from '../../lib/restock-email.mjs';
 import { getCatalogDatabase } from '../../lib/catalog-source.mjs';
 import { createClient } from '../../utils/supabase/server';
 
@@ -46,7 +48,7 @@ export async function saveProduct(existingSlug, _state, form) {
   if ([sizes, prices, quantities].some((column) => column.length !== colors.length)) {
     return { error: 'The variant form is incomplete. Check each row.' };
   }
-  const fields = ['name', 'category', 'description', 'material', 'care', 'coverUrl', 'coverAlt', 'customMin', 'customMax', 'saleType'];
+  const fields = ['name', 'category', 'description', 'material', 'care', 'coverUrl', 'coverAlt', 'customMin', 'customMax', 'saleType', 'makingHours', 'makingStory'];
   const input = Object.fromEntries(fields.map((field) => [field, form.get(field)]));
   input.slug = existingSlug ?? form.get('slug');
   input.variants = colors.map((colorName, index) => ({
@@ -78,6 +80,7 @@ export async function saveProduct(existingSlug, _state, form) {
     return { error: 'The product could not be saved. Try again.' };
   }
 
+  after(() => sendRestockEmails(database));
   revalidatePath('/');
   revalidatePath('/products');
   revalidatePath('/products/' + product.slug);

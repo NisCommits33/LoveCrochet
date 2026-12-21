@@ -34,6 +34,17 @@ function OrderDetails({ order }) {
           <div><dt>Placed</dt><dd><OrderDate date={order.created_at} /></dd></div>
         </dl>
       </section>
+      {order.gift && (
+        <section className="studio-card" aria-labelledby="order-gift">
+          <h2 id="order-gift">This is a gift</h2>
+          <dl className="studio-facts">
+            {order.gift.recipient && <div><dt>Deliver to</dt><dd>{order.gift.recipient.name}</dd></div>}
+            {order.gift.recipient && <div><dt>Receiver’s phone</dt><dd>{order.gift.recipient.phone}</dd></div>}
+            <div><dt>Gift wrapping</dt><dd>{order.gift.wrap ? 'Yes' : 'No'}</dd></div>
+            {order.gift.note && <div><dt>Note to include</dt><dd className="gift-note">{order.gift.note}</dd></div>}
+          </dl>
+        </section>
+      )}
       <section className="studio-card" aria-labelledby="order-items">
         <h2 id="order-items">Items</h2>
         <ul className="studio-quote-items">
@@ -112,7 +123,7 @@ export default async function OrdersPage({ searchParams }) {
                 <li className="studio-list-row studio-request-row" key={item.reference}>
                   <div>
                     <Link className="studio-row-title" href={href}>{item.reference}</Link>
-                    <p>{item.customer_name} · {item.city}, {item.district} · {formatPrice(item.subtotal)}</p>
+                    <p>{item.customer_name} · {item.city}, {item.district} · {formatPrice(item.subtotal)}{item.gift ? ' · Gift' : ''}</p>
                     <p><OrderDate date={item.created_at} /></p>
                   </div>
                   <StudioStatus value={item.status} labels={orderStatuses} />

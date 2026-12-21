@@ -72,7 +72,8 @@ function QuantityControl({ quantity, maximum, label, onChange }) {
   );
 }
 
-export function VariantPicker({ variants, inventory }) {
+// guide sits beside the size choice; restock is the sign-up form component for a sold-out option.
+export function VariantPicker({ variants, inventory, guide, restock: RestockForm }) {
   const { cart, setCart, setInventory } = useContext(CartContext);
   const summary = cartSummary(cart, inventory);
   useEffect(() => setInventory(inventory), [inventory, setInventory]);
@@ -94,9 +95,10 @@ export function VariantPicker({ variants, inventory }) {
         setRequested(1);
       }}>
         {variants.map((option) => (
-          <option key={option.id} value={option.id}>{option.colorName} · {option.size}</option>
+          <option key={option.id} value={option.id}>{option.colorName} · {option.size}{option.stock === 0 ? ' (out of stock)' : ''}</option>
         ))}
       </select>
+      {guide}
       <p aria-live="polite" className="variant-price">
         <strong>{formatPrice(variant.price)}</strong>
         <span className={'availability' + (variant.stock ? ' availability-in-stock' : '')}>
@@ -114,6 +116,7 @@ export function VariantPicker({ variants, inventory }) {
           {variant.stock === 0 ? 'Out of stock' : quantityInCart >= variant.stock ? 'All available units in bag' : 'Add to bag'}
         </button>
       </div>
+      {RestockForm && variant.stock === 0 && <RestockForm key={variant.id} variant={variant} />}
     </section>
   );
 }

@@ -5,6 +5,7 @@ import { buildQuoteSnapshot } from './delivery-quote.mjs';
 import { nextOrderStatuses } from './order.mjs';
 import { studioPageSize } from './studio-list.mjs';
 import { computeMemberDiscount } from './member-discount.mjs';
+import { shopExtrasAvailable } from './restock-repository.mjs';
 import { hasUsedMemberDiscount, memberAccountsAvailable, readDiscountSettings } from './member-discount-repository.mjs';
 
 export async function ordersAvailable(database) {
@@ -24,10 +25,11 @@ async function findExisting(client, key, hash) {
 }
 
 // Allocates stock and records the order in one transaction. A repeated request key returns the same order.
-export async function placeOrder(client, { requestKey, contact, destination, lines, payment, userId = null }) {
-  const hash = createHash('sha256').update(JSON.stringify({ contact, destination, lines, payment, userId })).digest('hex');
+export async function placeOrder(client, { requestKey, contact, destination, lines, payment, gift, userId = null }) {
+  const hash = createHash('sha256').update(JSON.stringify({ contact, destination, lines, payment, userId, gift })).digest('hex');
   const existing = await findExisting(client, requestKey, hash);
   if (existing) return existing;
+  if (gift && !await shopExtrasAvailable(client)) return { error: 'Gift options are not available yet. Untick “This is a gift” to place your order.' };
 
   await client.query('BEGIN');
   try {
@@ -84,6 +86,7 @@ export async function placeOrder(client, { requestKey, contact, destination, lin
       await client.query('ROLLBACK');
       return await findExisting(client, requestKey, hash);
     }
+    if (gift) await client.query('UPDATE public.customer_order SET gift = $2::jsonb WHERE request_key = $1', [requestKey, JSON.stringify(gift)]);
     await client.query('COMMIT');
     return { reference: rows[0].reference, discount, created: true, items: snapshot.items, subtotal: snapshot.subtotal };
   } catch (error) {
@@ -96,7 +99,8 @@ export async function listOrders(database, offset = 0, { query = '', status = ''
   const { rows } = await database.query(`
     SELECT reference, customer_name, phone, email, district, city, method, payment_method, status, items,
            subtotal::double precision AS subtotal, delivery_fee, created_at,
-           COALESCE((to_jsonb(o) ->> 'discount')::integer, 0) AS discount
+           COALESCE((to_jsonb(o) ->> 'discount')::integer, 0) AS discount,
+           to_jsonb(o) -> 'gift' AS gift
     FROM public.customer_order o
     WHERE ($3 = '' OR strpos(lower(reference), lower($3)) > 0
         OR strpos(lower(customer_name), lower($3)) > 0

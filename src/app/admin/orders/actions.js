@@ -6,6 +6,7 @@ import { requireAdmin } from '../../../lib/admin-auth';
 import { getCatalogDatabase } from '../../../lib/catalog-source.mjs';
 import { readOrderUpdateInput } from '../../../lib/order.mjs';
 import { sendOrderEmail } from '../../../lib/order-email.mjs';
+import { sendRestockEmails } from '../../../lib/restock-email.mjs';
 import { listOrders, ordersAvailable, updateOrder } from '../../../lib/order-repository.mjs';
 
 export async function saveOrder(reference, currentStatus, _previous, form) {
@@ -28,6 +29,8 @@ export async function saveOrder(reference, currentStatus, _previous, form) {
       const [order] = await listOrders(database, 0, { reference, limit: 1 });
       if (order?.email) after(() => sendOrderEmail('confirmed', order));
     }
+    // Cancelling returns the pieces to stock.
+    if (status === 'cancelled' && currentStatus !== 'cancelled') after(() => sendRestockEmails(database));
   } catch (failure) {
     console.error('Order could not be updated', failure.code ?? '');
     return { error: 'We could not save the order. Please try again.' };

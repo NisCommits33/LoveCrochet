@@ -1,10 +1,9 @@
 import { formatPrice } from './catalog.mjs';
 import { deliveryMethods } from './delivery-quote.mjs';
 import { paymentMethods } from './order.mjs';
-import { sendMail } from './mailer.mjs';
+import { escapeHtml, sendMail } from './mailer.mjs';
 import { getContact, siteUrl } from './site-config.mjs';
 
-const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const variantLabel = (item) => [item.colorName, item.size].filter(Boolean).join(', ');
 
 // kind: 'received' (right after checkout) or 'confirmed' (staff confirmed, delivery fee known).
@@ -27,6 +26,13 @@ export function buildOrderEmail(kind, order) {
   const contact = getContact().find((link) => link.href.startsWith('mailto:'))?.label;
   const rows = items.map((item) => ({ name: item.productName, variant: variantLabel(item), quantity: item.quantity, line: formatPrice(item.price * item.quantity) }));
 
+  const gift = order.gift;
+  const giftLines = gift ? [
+    ...(gift.recipient ? ['For: ' + gift.recipient.name + ', ' + gift.recipient.phone] : []),
+    'Gift wrapping: ' + (gift.wrap ? 'Yes' : 'No'),
+    ...(gift.note ? ['Note: ' + gift.note] : []),
+  ] : [];
+
   const text = [
     'Hi ' + order.customer_name + ',', '', intro, '',
     'Order ' + order.reference,
@@ -35,7 +41,8 @@ export function buildOrderEmail(kind, order) {
     ...(discount ? ['Member discount: -' + formatPrice(discount)] : []),
     'Delivery fee: ' + feeLine, 'Total: ' + totalLine, '',
     'Deliver to: ' + order.city + ', ' + order.district + ' (' + (deliveryMethods[order.method] ?? order.method) + ')',
-    'Payment: ' + (paymentMethods[order.payment_method] ?? order.payment_method), payNote, '',
+    'Payment: ' + (paymentMethods[order.payment_method] ?? order.payment_method), payNote,
+    ...(gift ? ['', 'This is a gift', ...giftLines] : []), '',
     'Damaged or wrong item? Tell us within 7 days: ' + siteUrl + '/help#returns',
     ...(contact ? ['Questions? Reply to this email or write to ' + contact + '.'] : []), '', 'loveCrochet',
   ].join('\n');
@@ -51,6 +58,7 @@ export function buildOrderEmail(kind, order) {
     + '<br>Delivery fee: ' + escapeHtml(feeLine) + '<br><strong>Total: ' + escapeHtml(totalLine) + '</strong></p>'
     + '<p style="font-size:14px;line-height:1.7"><strong>Deliver to</strong><br>' + escapeHtml(order.city + ', ' + order.district) + ' · ' + escapeHtml(deliveryMethods[order.method] ?? order.method)
     + '<br><strong>Payment</strong><br>' + escapeHtml(paymentMethods[order.payment_method] ?? order.payment_method) + '. ' + escapeHtml(payNote) + '</p>'
+    + (gift ? '<p style="font-size:14px;line-height:1.7"><strong>This is a gift</strong><br>' + giftLines.map((line) => escapeHtml(line).replace(/\n/g, '<br>')).join('<br>') + '</p>' : '')
     + '<p style="font-size:13px;color:#65535d">Damaged or wrong item? Tell us within 7 days. <a href="' + escapeHtml(siteUrl) + '/help#returns" style="color:#68264f">Returns and refunds</a>'
     + (contact ? '<br>Questions? Reply to this email or write to ' + escapeHtml(contact) + '.' : '') + '</p></div>';
   return { subject, text, html };
