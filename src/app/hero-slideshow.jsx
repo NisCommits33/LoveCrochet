@@ -57,18 +57,18 @@ export function HeroSlideshow() {
             loading={i === 0 ? undefined : 'lazy'}
           />
         ))}
+        {slides.map((slide, i) => (
+          <img
+            key={slide.inset}
+            className="hero-inset-photo hero-slide"
+            data-active={i === index}
+            src={'/editorial/' + slide.inset + '.webp'}
+            alt={i === index ? slide.insetAlt : ''}
+            aria-hidden={i !== index}
+            loading={i === 0 ? undefined : 'lazy'}
+          />
+        ))}
       </div>
-      {slides.map((slide, i) => (
-        <img
-          key={slide.inset}
-          className="hero-inset-photo hero-slide"
-          data-active={i === index}
-          src={'/editorial/' + slide.inset + '.webp'}
-          alt={i === index ? slide.insetAlt : ''}
-          aria-hidden={i !== index}
-          loading={i === 0 ? undefined : 'lazy'}
-        />
-      ))}
       <figcaption className="hero-caption">
         <span>{current.caption}</span>
         <Link className="text-link" href="/gallery">View gallery <ArrowUpRight aria-hidden="true" size={14} /></Link>

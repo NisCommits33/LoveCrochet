@@ -13,7 +13,10 @@ const navigation = [
   { label: 'Gallery', href: '/gallery' },
 ];
 
-const footerLinks = [...navigation, { label: 'Payment & delivery', href: '/help' }];
+const helpLinks = [
+  { label: 'Payment & delivery', href: '/help' },
+  { label: 'Returns & refunds', href: '/help#returns' },
+];
 
 export function Wordmark({ href = '/', studio = false }) {
   return (
@@ -116,18 +119,28 @@ export function SiteFooter({ contact = [] }) {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
-        <div>
+        <div className="footer-brand">
           <Wordmark />
           <p>Handmade crochet, from our studio in Nepal to you.</p>
         </div>
-        <nav aria-label="Footer navigation">
-          {footerLinks.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+        <nav className="footer-nav" aria-label="Footer navigation">
+          <div className="footer-group">
+            <h2>Explore</h2>
+            <ul>{navigation.map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
+          </div>
+          <div className="footer-group">
+            <h2>Help</h2>
+            <ul>{helpLinks.map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
+          </div>
+          {contact.length > 0 && (
+            <div className="footer-group footer-contact">
+              <h2>Contact</h2>
+              <ul>{contact.map(({ href, label, external }) => (
+                <li key={href}><a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a></li>
+              ))}</ul>
+            </div>
+          )}
         </nav>
-        {contact.length > 0 && (
-          <nav aria-label="Contact">
-            {contact.map((item) => <a key={item.href} href={item.href} {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{item.label}</a>)}
-          </nav>
-        )}
       </div>
     </footer>
   );

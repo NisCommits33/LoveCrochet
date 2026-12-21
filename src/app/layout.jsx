@@ -21,6 +21,8 @@ export const metadata = {
   title: { default: 'loveCrochet · Crochet worth keeping', template: '%s · loveCrochet' },
   description: 'Shop handmade crochet dolls, sweaters, bags and more from loveCrochet in Nepal.',
   metadataBase: new URL(siteUrl),
+  openGraph: { type: 'website', siteName: 'loveCrochet', locale: 'en_NP' },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default async function RootLayout({ children }) {

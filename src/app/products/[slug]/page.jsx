@@ -11,7 +11,15 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const { products } = await getCatalog();
   const product = products.find((item) => item.slug === slug);
-  return product ? { title: product.name, description: product.description } : {};
+  if (!product) return {};
+  return {
+    title: product.name,
+    description: product.description,
+    // Without a product photo, the shop's own preview image is inherited.
+    ...(product.image && {
+      openGraph: { type: 'website', siteName: 'loveCrochet', locale: 'en_NP', images: [{ url: product.image.url, alt: product.image.alt }] },
+    }),
+  };
 }
 
 export default async function ProductPage({ params }) {
