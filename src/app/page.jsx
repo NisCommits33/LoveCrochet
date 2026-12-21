@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getCatalog } from '../lib/catalog-source.mjs';
-import { CollectionTiles } from './collection-tiles';
+import { CollectionJourney } from './collection-journey';
 import { ProductCard } from './product-card';
 import { HeroSlideshow } from './hero-slideshow';
 import { StudioGallery } from './studio-gallery';
+import { YarnTrail } from './yarn-trail';
 
 export default async function Home() {
   const { products, preview } = await getCatalog();
@@ -24,13 +25,23 @@ export default async function Home() {
           <HeroSlideshow />
         </div>
       </section>
-      <section className="container home-section" aria-labelledby="collections-heading">
-        <div className="section-heading">
-          <h2 id="collections-heading">Shop by collection</h2>
-          <Link className="text-link" href="/products">View all pieces <ArrowRight aria-hidden="true" size={16} /></Link>
-        </div>
-        <CollectionTiles />
-      </section>
+      <YarnTrail>
+        <section className="container home-section" aria-labelledby="collections-heading">
+          <div className="section-heading">
+            <h2 id="collections-heading">Shop by collection</h2>
+            <Link className="text-link" href="/products">View all pieces <ArrowRight aria-hidden="true" size={16} /></Link>
+          </div>
+          <CollectionJourney />
+        </section>
+        <section id="custom-work" className="container custom-feature" data-yarn="card" tabIndex={-1} aria-labelledby="custom-work-heading">
+          <img className="custom-photo" src="/editorial/craft.webp" alt="Hands working cream yarn with a crochet hook" loading="lazy" />
+          <div className="custom-copy">
+            <h2 id="custom-work-heading">Made to<br /><em>your measurements</em></h2>
+            <p>Choose a color, size, or detail that makes a piece yours. Browse the collection for made-to-order options and price ranges.</p>
+            <Link className="button" data-yarn="end" href="/custom">Request a custom piece <ArrowRight aria-hidden="true" size={17} /></Link>
+          </div>
+        </section>
+      </YarnTrail>
       {featured.length > 0 && (
         <section className="container home-section featured" aria-labelledby="featured-heading">
           <div className="section-heading">
@@ -42,14 +53,6 @@ export default async function Home() {
           </div>
         </section>
       )}
-      <section id="custom-work" className="container custom-feature" tabIndex={-1} aria-labelledby="custom-work-heading">
-        <img className="custom-photo" src="/editorial/craft.webp" alt="Hands working cream yarn with a crochet hook" loading="lazy" />
-        <div className="custom-copy">
-          <h2 id="custom-work-heading">Made to<br /><em>your measurements</em></h2>
-          <p>Choose a color, size, or detail that makes a piece yours. Browse the collection for made-to-order options and price ranges.</p>
-          <Link className="button" href="/custom">Request a custom piece <ArrowRight aria-hidden="true" size={17} /></Link>
-        </div>
-      </section>
       <StudioGallery preview />
     </>
   );

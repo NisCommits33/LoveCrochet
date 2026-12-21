@@ -609,3 +609,27 @@ li[data-state="current"] .step-name { color: var(--ds-text); }
 .auth-shell .admin-sign-in { width: 100%; max-width: 30rem; margin: 0; background: var(--ds-surface); border: 1px solid var(--ds-divider); box-shadow: 0 18px 50px -24px #4a1e3f66; }
 .auth-shell .admin-sign-in h1 { font-size: clamp(34px, 8vw, 48px); }
 
+/* Home: yarn that unwinds down the page on scroll, behind the photos and over the custom card. */
+.yarn-trail { position: relative; isolation: isolate; }
+.yarn-line { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; visibility: hidden; }
+.yarn-line[data-ready] { visibility: visible; }
+.yarn-line path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.yarn-strand { stroke: var(--ds-action); stroke-width: 5; }
+.yarn-line .yarn-twist { stroke: var(--ds-canvas); stroke-width: 1.5; stroke-linecap: butt; opacity: .55; }
+.yarn-ball circle { fill: var(--ds-action); }
+.yarn-ball path { stroke: var(--ds-canvas); stroke-width: 2; opacity: .6; }
+.journey { position: relative; z-index: 2; display: grid; gap: 40px; margin-top: 24px; }
+.journey-stop { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.journey-stop:nth-child(even) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.journey-stop:nth-child(even) .journey-photo { order: 2; }
+.journey-photo { display: block; overflow: hidden; aspect-ratio: 1; border-radius: var(--ds-card-media-radius); background: var(--ds-surface-neutral); }
+.journey-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.journey-copy h3 { margin: 0; font-size: clamp(26px, 4.6vw, 56px); line-height: 1.05; }
+.journey-copy p { margin: 6px 0; font-size: 14px; color: var(--ds-text-secondary); }
+@media (min-width: 760px) {
+  .journey { gap: 56px; margin-top: 72px; }
+  .journey-stop, .journey-stop:nth-child(even) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 88px); }
+  .journey-photo { aspect-ratio: 1.25; }
+  .journey-copy { padding-top: 16px; }
+  .journey-copy p { margin: 12px 0; font-size: 1rem; }
+}
