@@ -41,6 +41,10 @@ export function CheckoutForm({ inventory, initialRequestKey, available, gifts, p
   if (reference) {
     return (
       <section className="cart-summary checkout-confirmation" aria-labelledby="order-confirmation">
+        <svg className="order-tick" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <circle className="order-tick-ring" cx="32" cy="32" r="29" pathLength="1" />
+          <path className="order-tick-mark" d="M19 33.5l8.5 8.5L45.5 23" pathLength="1" />
+        </svg>
         <h2 id="order-confirmation" ref={confirmation} tabIndex={-1}>{result.preview ? 'Demo order placed' : 'Order placed'}</h2>
         <p>Order reference <strong>{reference}</strong></p>
         {result.preview ? <p>This was a sample order. Nothing was saved and no stock changed.</p> : <>

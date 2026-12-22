@@ -381,6 +381,13 @@ input, select, textarea {
 .checkout-summary li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; padding-block: 7px; }
 .checkout-summary small { display: block; color: var(--ds-text-secondary); }
 .checkout-confirmation { max-width: var(--ds-narrow-max); }
+/* The tick drawn when an order is placed: the ring closes, then the mark is drawn in. */
+.order-tick { display: block; width: 72px; height: 72px; margin-bottom: 12px; fill: none; stroke-linecap: round; stroke-linejoin: round; animation: order-tick-pop 420ms 900ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.order-tick-ring { fill: var(--ds-surface-sage); stroke: var(--ds-success-text); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: center; animation: order-tick-draw 600ms cubic-bezier(.65, 0, .35, 1) forwards; }
+.order-tick-mark { stroke: var(--ds-success-text); stroke-width: 4.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: order-tick-draw 360ms 560ms cubic-bezier(.65, 0, .35, 1) forwards; }
+@keyframes order-tick-draw { to { stroke-dashoffset: 0; } }
+@keyframes order-tick-pop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .order-tick, .order-tick-ring, .order-tick-mark { animation: none; stroke-dashoffset: 0; } }
 .quote-requests { display: grid; gap: 12px; }
 .quote-requests summary { min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
 .quote-requests summary span, .quote-requests summary time { display: block; color: var(--ds-text-secondary); font-size: 13px; }
