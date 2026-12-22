@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { ChevronRight } from 'lucide-react';
 import { getCatalogDatabase } from '../../lib/catalog-source.mjs';
 import { formatPrice } from '../../lib/catalog.mjs';
 import { getCustomer } from '../../lib/customer-auth';
@@ -51,12 +52,15 @@ export default async function AccountPage({ searchParams }) {
         {orders.length === 0 ? <p>{page > 1 ? 'No more orders.' : 'No orders yet.'}</p> : (
           <ul className="studio-list">
             {orders.slice(0, ordersPerPage).map((order) => (
-              <li className="studio-list-row" key={order.reference}>
-                <div>
-                  <strong>{order.reference}</strong>
-                  <p>{dateFormat.format(new Date(order.created_at))} · {formatPrice(order.subtotal - order.discount)}{order.discount > 0 ? ' after member discount' : ''}</p>
-                </div>
-                <span className="studio-status" data-status={order.status}>{orderStatuses[order.status]}</span>
+              <li key={order.reference}>
+                <Link className="studio-list-row account-order-link" href={'/account/orders/' + order.reference}>
+                  <div>
+                    <strong>{order.reference}</strong>
+                    <p>{dateFormat.format(new Date(order.created_at))} · {formatPrice(order.subtotal - order.discount)}{order.discount > 0 ? ' after member discount' : ''}</p>
+                  </div>
+                  <span className="studio-status" data-status={order.status}>{orderStatuses[order.status]}</span>
+                  <ChevronRight className="account-order-arrow" size={18} aria-hidden="true" />
+                </Link>
               </li>
             ))}
           </ul>

@@ -5,7 +5,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { validateProductInput } from '../src/lib/admin-catalog-input.mjs';
 import { saveAdminProduct } from '../src/lib/admin-catalog-repository.mjs';
 import { computeMemberDiscount, readDiscountInput } from '../src/lib/member-discount.mjs';
-import { hasUsedMemberDiscount, saveDiscountSettings } from '../src/lib/member-discount-repository.mjs';
+import { hasUsedMemberDiscount, readMemberOrder, saveDiscountSettings } from '../src/lib/member-discount-repository.mjs';
 import { listOrders, placeOrder, updateOrder } from '../src/lib/order-repository.mjs';
 import { safeNext } from '../src/lib/customer-auth-input.mjs';
 
@@ -98,4 +98,19 @@ test('orders still work before the accounts migration is applied', async (t) => 
   const result = await placeOrder(db, order(variant.id, keys[0]));
   assert.equal(result.discount, 0);
   assert.equal((await listOrders(db))[0].discount, 0);
+});
+
+test('a shopper can open their own order details, and only their own', async (t) => {
+  const { db, variantId } = await database(t);
+  const { reference } = await placeOrder(db, order(variantId, keys[0]));
+  const mine = await readMemberOrder(db, user, reference);
+  assert.equal(mine.reference, reference);
+  assert.equal(mine.items[0].productName, 'Ridge Hat');
+  assert.equal(mine.items[0].quantity, 2);
+  assert.equal(mine.discount, 200);
+  assert.equal(mine.city, 'Kathmandu');
+  assert.equal(mine.address, null);
+  assert.equal(await readMemberOrder(db, '5d3c8f0e-0000-4000-8000-000000000002', reference), null, 'another account sees nothing');
+  const guest = await placeOrder(db, order(variantId, keys[1], null));
+  assert.equal(await readMemberOrder(db, user, guest.reference), null, 'guest orders are not attached to an account');
 });

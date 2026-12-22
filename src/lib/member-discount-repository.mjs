@@ -33,3 +33,14 @@ export async function listMemberOrders(database, userId, { offset = 0, limit = 2
   `, [userId, limit, offset]);
   return rows;
 }
+
+// One order, only for the account that placed it. Returns null for anyone else's order.
+export async function readMemberOrder(database, userId, reference) {
+  const { rows: [order] } = await database.query(`
+    SELECT reference, status, items, subtotal::double precision AS subtotal, discount, delivery_fee, created_at,
+           customer_name, phone, district, city, method, payment_method,
+           to_jsonb(o) ->> 'address' AS address, to_jsonb(o) -> 'gift' AS gift
+    FROM public.customer_order o WHERE user_id = $1 AND reference = $2
+  `, [userId, reference]);
+  return order ?? null;
+}

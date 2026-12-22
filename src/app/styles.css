@@ -548,6 +548,48 @@ li[data-state="current"] .step-name { color: var(--ds-text); }
 .account-tab[aria-selected="true"] { color: var(--ds-text); background: var(--ds-surface); box-shadow: 0 1px 4px #29172722; }
 .account-orders { margin: 32px 0; }
 .account-orders h2 { font-size: var(--ds-card-title-size); margin-bottom: 12px; }
+.account-order-link { color: inherit; text-decoration: none; border-radius: 10px; transition: background var(--ds-transition-fast); }
+.account-orders .account-order-link { grid-template-columns: minmax(0, 1fr) auto auto; margin-inline: -8px; padding-inline: 8px; }
+.account-order-link:hover, .account-order-link:focus-visible { background: var(--ds-surface-neutral); }
+.account-order-link strong { overflow-wrap: anywhere; }
+.account-order-arrow { flex: 0 0 auto; color: var(--ds-text-secondary); }
+.account-orders .studio-list > li + li { border-top: 1px solid var(--ds-divider); }
+/* One order, seen by the shopper who placed it */
+.order-page > .text-link { display: inline-flex; align-items: center; gap: 6px; }
+.order-intro { margin-top: 18px; }
+.order-intro h1 { font-size: clamp(30px, 6vw, 52px); overflow-wrap: anywhere; }
+.order-page .cart-summary h2 { font-size: var(--ds-card-title-size); margin: 0 0 12px; }
+.order-status { margin-bottom: 16px; }
+.order-track { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 14px; padding: 0; list-style: none; }
+.order-track li { position: relative; display: grid; justify-items: center; gap: 6px; color: var(--ds-text-secondary); font-size: 13px; font-weight: 600; text-align: center; }
+.order-track li::before { content: ""; position: absolute; top: 12px; right: 50%; width: 100%; height: 2px; background: var(--ds-divider); }
+.order-track li:first-child::before { display: none; }
+.order-track li[data-state="done"]::before, .order-track li[data-state="current"]::before { background: var(--ds-success-text); }
+.order-track-dot { position: relative; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--ds-divider); border-radius: 50%; background: var(--ds-surface); color: var(--ds-surface); }
+.order-track li[data-state="done"] .order-track-dot, .order-track li[data-state="current"] .order-track-dot { border-color: var(--ds-success-text); background: var(--ds-success-text); }
+.order-track li[data-state="done"], .order-track li[data-state="current"] { color: var(--ds-text); }
+.order-status-note { margin: 0; }
+.order-columns { display: grid; gap: 16px; align-items: start; }
+.order-side { display: grid; gap: 16px; }
+.order-items { margin: 0; padding: 0; list-style: none; }
+.order-items li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--ds-divider); }
+.order-items li > div { min-width: 0; }
+.order-items a { color: inherit; font-weight: 600; }
+.order-items p { margin: 2px 0 0; color: var(--ds-text-secondary); font-size: 14px; }
+.order-totals, .order-facts { display: grid; gap: 8px; margin: 12px 0 0; }
+.order-totals div { display: flex; justify-content: space-between; gap: 12px; }
+.order-totals dt, .order-totals dd, .order-facts dd { margin: 0; }
+.order-total { padding-top: 8px; border-top: 1px solid var(--ds-divider); font-weight: 700; }
+.order-facts dt { color: var(--ds-text-secondary); font-size: 13px; }
+.order-facts div + div { margin-top: 4px; }
+.order-note { white-space: pre-line; }
+.order-help { margin-top: 24px; color: var(--ds-text-secondary); }
+.order-page .cart-summary p { display: block; border-top: 0; padding-top: 0; }
+.order-page .cart-summary p + p { margin-top: 6px; }
+.order-help .text-link { display: inline; min-height: 0; }
+.order-track { padding-bottom: 14px; border-bottom: 1px solid var(--ds-divider); }
+@media (min-width: 900px) { .order-columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+@media (prefers-reduced-motion: reduce) { .account-order-link { transition: none; } }
 .member-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 14px 16px; border-radius: var(--ds-summary-radius); background: var(--ds-surface-sage); }
 .member-offer p { margin: 0; }
 .discount-line { color: var(--ds-success-text); }
