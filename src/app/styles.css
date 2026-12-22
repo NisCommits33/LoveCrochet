@@ -37,12 +37,9 @@ p { margin: .65rem 0 1rem; }
   color: inherit;
   text-decoration: none;
 }
-.brand-logo { display: block; flex: 0 1 auto; width: auto; height: 46px; max-width: 100%; }
-/* Brand colours on light backgrounds. On dark ones the whole logo turns cream, as the brand guide asks. */
-.logo-heart { fill: #b4472f; }
-.logo-ink { fill: var(--ds-text); }
-.logo-accent { fill: var(--ds-action); }
-:root[data-theme="dark"] .logo-heart, :root[data-theme="dark"] .logo-accent { fill: var(--ds-text); }
+.brand-logo { display: block; flex: 0 1 auto; width: auto; height: 46px; max-width: 100%; fill: #49241a; }
+/* Cocoa on light backgrounds, cream on dark ones, as the brand kit asks. */
+:root[data-theme="dark"] .brand-logo, .site-footer .brand-logo { fill: #f6d6ad; }
 .menu-toggle, .header-bag, .site-nav a {
   display: inline-flex;
   align-items: center;
@@ -76,7 +73,6 @@ p { margin: .65rem 0 1rem; }
 .site-nav a:focus-visible { outline-offset: -3px; }
 .site-footer { background: var(--ds-footer-surface); color: var(--ds-footer-text); padding-block: clamp(30px, 4vw, 56px); }
 .site-footer .wordmark { width: min(260px, 100%); }
-.site-footer .logo-heart, .site-footer .logo-ink, .site-footer .logo-accent { fill: var(--ds-footer-text); }
 .site-footer .brand-logo { height: 58px; }
 .site-footer :focus-visible { outline-color: var(--ds-footer-text); }
 .footer-inner, .footer-nav { display: grid; align-items: start; }
