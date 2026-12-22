@@ -6,6 +6,7 @@ import { ArrowUpRight, Menu, User, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from './theme-toggle';
 import { CartBadge } from './storefront-cart';
+import { BrandLogo } from './brand-logo';
 
 const navigation = [
   { label: 'Collection', href: '/products' },
@@ -22,12 +23,7 @@ const helpLinks = [
 export function Wordmark({ href = '/', studio = false }) {
   return (
     <Link className="wordmark" href={href} aria-label={studio ? 'loveCrochet Studio' : 'loveCrochet home'}>
-      <img className="wordmark-emblem" src="/brand/emblem.png" alt="" width="40" height="34" />
-      <span className="wordmark-text">
-        <span className="wordmark-lettering" aria-hidden="true">
-          <span>love</span><i>crochet</i><span className="wordmark-wear">wear</span><i>crochet</i>
-        </span>
-      </span>
+      <BrandLogo />
       {studio && <span className="studio-label">Studio</span>}
     </Link>
   );

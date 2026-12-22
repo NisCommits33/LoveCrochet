@@ -37,18 +37,12 @@ p { margin: .65rem 0 1rem; }
   color: inherit;
   text-decoration: none;
 }
-.wordmark-emblem { flex: 0 0 auto; width: 40px; height: auto; margin-inline-end: 8px; }
-.wordmark-text { display: block; flex: 1 1 auto; min-width: 0; container-type: inline-size; }
-.wordmark-lettering {
-  display: flex;
-  align-items: flex-start;
-  width: max-content;
-  font: 400 13.6cqi/1 var(--ds-font-display);
-  letter-spacing: -.045em;
-  white-space: nowrap;
-}
-.wordmark-lettering i { color: var(--ds-action); }
-.wordmark-wear { margin-top: .43em; }
+.brand-logo { display: block; flex: 0 1 auto; width: auto; height: 46px; max-width: 100%; }
+/* Brand colours on light backgrounds. On dark ones the whole logo turns cream, as the brand guide asks. */
+.logo-heart { fill: #b4472f; }
+.logo-ink { fill: var(--ds-text); }
+.logo-accent { fill: var(--ds-action); }
+:root[data-theme="dark"] .logo-heart, :root[data-theme="dark"] .logo-accent { fill: var(--ds-text); }
 .menu-toggle, .header-bag, .site-nav a {
   display: inline-flex;
   align-items: center;
@@ -82,7 +76,8 @@ p { margin: .65rem 0 1rem; }
 .site-nav a:focus-visible { outline-offset: -3px; }
 .site-footer { background: var(--ds-footer-surface); color: var(--ds-footer-text); padding-block: clamp(30px, 4vw, 56px); }
 .site-footer .wordmark { width: min(260px, 100%); }
-.site-footer .wordmark-lettering i { color: var(--ds-footer-accent); }
+.site-footer .logo-heart, .site-footer .logo-ink, .site-footer .logo-accent { fill: var(--ds-footer-text); }
+.site-footer .brand-logo { height: 58px; }
 .site-footer :focus-visible { outline-color: var(--ds-footer-text); }
 .footer-inner, .footer-nav { display: grid; align-items: start; }
 .footer-inner { gap: 24px; }
@@ -120,7 +115,7 @@ p { margin: .65rem 0 1rem; }
 .studio-masthead { border-bottom: 1px solid var(--ds-divider); background: var(--ds-surface); }
 .studio-masthead .container { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 20px; padding-block: 8px; }
 .studio-masthead .wordmark { width: min(265px, 100%); gap: 10px; }
-.studio-masthead .wordmark-lettering { font-size: clamp(20px, 13cqi, 30px); }
+.studio-masthead .brand-logo { height: 42px; }
 .studio-label { font-size: 12px; font-weight: 600; color: var(--ds-action); }
 
 .hero { background: var(--ds-hero-surface); }
@@ -579,7 +574,7 @@ li[data-state="current"] .step-name { color: var(--ds-text); }
   html { -webkit-text-size-adjust: 100%; }
   .header-inner { gap: 4px; min-height: 56px; }
   .header-brand { flex: 1 1 auto; width: auto; max-width: 230px; min-width: 150px; }
-  .wordmark-emblem { width: 32px; margin-inline-end: 6px; }
+  .brand-logo { height: 40px; }
   .header-actions { gap: 0; }
   .menu-toggle, .header-bag { min-width: 40px; }
   .header-bag { padding-inline: 4px; }
@@ -615,7 +610,7 @@ li[data-state="current"] .step-name { color: var(--ds-text); }
 @media (max-width: 359px) {
   :root { --ds-gutter: 14px; }
   .header-brand { min-width: 128px; }
-  .wordmark-emblem { width: 28px; }
+  .brand-logo { height: 34px; }
   .cart-line { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; }
   .account-name { display: none; }
 }
