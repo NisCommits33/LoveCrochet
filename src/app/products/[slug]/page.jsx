@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import { buildInventory, categories, formatRange } from '../../../lib/catalog.mjs';
 import { getCatalog, getCatalogDatabase } from '../../../lib/catalog-source.mjs';
+import { getContact } from '../../../lib/site-config.mjs';
 import { isMailConfigured } from '../../../lib/mailer.mjs';
 import { shopExtrasAvailable } from '../../../lib/restock-repository.mjs';
 import { readProductGallery } from '../../../lib/product-gallery.mjs';
@@ -79,8 +80,8 @@ export default async function ProductPage({ params }) {
             <section className="variant-panel" aria-labelledby="custom-heading">
               <h2 id="custom-heading">Made to order</h2>
               <p className="variant-price"><strong>{formatRange(product.customRange)}</strong><span className="availability">Made just for you</span></p>
-              <p className="small">Choose your colors, size and design. The studio replies with an exact quote and timing before you pay anything.</p>
-              <Link className="button" href={'/custom?product=' + encodeURIComponent(product.slug)}>Request customization</Link>
+              <p className="small">Message us to order this piece in your colour and size.</p>
+              <ul className="contact-links">{getContact().map((item) => <li key={item.href}><a href={item.href} {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{item.label}</a></li>)}</ul>
             </section>
           )}
           <SaveButton slug={product.slug} name={product.name} label />

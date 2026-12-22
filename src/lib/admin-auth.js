@@ -15,8 +15,8 @@ export async function getAdminUser() {
 }
 
 export function adminSignInDestination(next) {
-  if (typeof next === 'string' && /^\/admin\/(?:delivery-quotes\?request=LCQ|custom-requests\?request=LCC)-[A-F0-9]{16}$/.test(next)) return next;
-  return ['/admin/delivery-quotes', '/admin/products', '/admin/custom-requests'].includes(next) ? next : '/admin';
+  if (typeof next === 'string' && /^\/admin\/delivery-quotes\?request=LCQ-[A-F0-9]{16}$/.test(next)) return next;
+  return ['/admin/delivery-quotes', '/admin/products'].includes(next) ? next : '/admin';
 }
 
 export async function requireAdmin(next) {

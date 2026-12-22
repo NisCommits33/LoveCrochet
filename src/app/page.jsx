@@ -16,10 +16,10 @@ export default async function Home() {
         <div className="container hero-inner">
           <div className="hero-copy">
             <h1>Crochet<br /><em>worth keeping</em></h1>
-            <p>Handmade dolls, sweaters, and bags. Choose a piece from the collection or explore made-to-order options.</p>
+            <p>Handmade dolls, sweaters, and bags. Choose a ready-to-ship piece, or one we make for you in your colour and size.</p>
             <div className="hero-actions">
               <Link className="button" href="/products">Shop the collection <ArrowRight aria-hidden="true" size={17} /></Link>
-              <Link className="text-link" href="#custom-work">Explore custom orders <ArrowUpRight aria-hidden="true" size={15} /></Link>
+              <Link className="text-link" href="#custom-work">Made to order <ArrowUpRight aria-hidden="true" size={15} /></Link>
             </div>
           </div>
           <HeroSlideshow />
@@ -37,8 +37,8 @@ export default async function Home() {
           <img className="custom-photo" src="/editorial/craft.webp" alt="Hands working cream yarn with a crochet hook" loading="lazy" />
           <div className="custom-copy">
             <h2 id="custom-work-heading">Made to<br /><em>your measurements</em></h2>
-            <p>Choose a color, size, or detail that makes a piece yours. Browse the collection for made-to-order options and price ranges.</p>
-            <Link className="button" data-yarn="end" href="/custom">Request a custom piece <ArrowRight aria-hidden="true" size={17} /></Link>
+            <p>Some pieces are made after you order, in the colour and size you pick. They go in your bag and are paid the same way as ready-to-ship pieces.</p>
+            <Link className="button" data-yarn="end" href="/products">Browse the collection <ArrowRight aria-hidden="true" size={17} /></Link>
           </div>
         </section>
       </YarnTrail>
