@@ -22,6 +22,14 @@ export const metadata = {
   metadataBase: new URL(siteUrl),
   openGraph: { type: 'website', siteName: 'loveCrochet', locale: 'en_NP' },
   twitter: { card: 'summary_large_image' },
+  // The yarn ball alone in the browser tab: cocoa on light tab bars, cream on dark ones.
+  icons: {
+    icon: [
+      { url: '/brand/tab-icon.png', type: 'image/png', sizes: '64x64' },
+      { url: '/brand/tab-icon-dark.png', type: 'image/png', sizes: '64x64', media: '(prefers-color-scheme: dark)' },
+    ],
+    apple: '/brand/apple-icon.png',
+  },
 };
 
 export default async function RootLayout({ children }) {
