@@ -61,14 +61,19 @@ export function YarnTrail({ children }) {
 
   useEffect(() => {
     const element = root.current;
-    const [strand, twist] = svg.current.querySelectorAll('.yarn-strand, .yarn-twist');
-    const ball = svg.current.querySelector('.yarn-ball');
+    const line = svg.current;
+    const [strand, twist] = line.querySelectorAll('.yarn-strand, .yarn-twist');
+    const ball = line.querySelector('.yarn-ball');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let total = 0;
     let depth = []; // the lowest point reached at each step along the strand
     let wide = true;
     let drawn = 0;
     let frame = 0;
+
+    // When the page is left, React removes it before this effect is cleaned up,
+    // so a last resize or frame can still arrive with nothing left to draw on.
+    const onPage = () => element.isConnected && element.offsetWidth > 0;
 
     function target() {
       if (motion.matches) return total;
@@ -95,6 +100,7 @@ export function YarnTrail({ children }) {
 
     function step() {
       frame = 0;
+      if (!onPage()) return;
       const goal = target();
       const gap = goal - drawn;
       drawn = motion.matches || Math.abs(gap) < 0.5 ? goal : drawn + gap * 0.11;
@@ -104,10 +110,11 @@ export function YarnTrail({ children }) {
     const wake = () => { if (total && !frame) frame = requestAnimationFrame(step); };
 
     function measure() {
+      if (!onPage()) return;
       const path = buildPath(element);
       if (!path) return;
       const share = total ? drawn / total : 0;
-      svg.current.setAttribute('viewBox', `0 0 ${path.width} ${path.height}`);
+      line.setAttribute('viewBox', `0 0 ${path.width} ${path.height}`);
       strand.setAttribute('d', path.d);
       twist.setAttribute('d', path.d);
       wide = path.wide;
@@ -116,7 +123,7 @@ export function YarnTrail({ children }) {
       let lowest = 0;
       depth = Array.from({ length: steps + 1 }, (_, i) => (lowest = Math.max(lowest, strand.getPointAtLength((total * i) / steps).y)));
       drawn = share * total;
-      svg.current.dataset.ready = 'true';
+      line.dataset.ready = 'true';
       paint();
       wake();
     }
