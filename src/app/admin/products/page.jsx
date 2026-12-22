@@ -5,9 +5,17 @@ import { listAdminProducts } from '../../../lib/admin-catalog-repository.mjs';
 import { categories } from '../../../lib/catalog.mjs';
 import { getCatalogDatabase } from '../../../lib/catalog-source.mjs';
 import { productStatuses, studioListParams, studioPageSize } from '../../../lib/studio-list.mjs';
+import { BulkBar, SelectBox } from '../bulk-bar';
+import { changeProducts } from './actions';
 import { loadStudioData, StudioHeading, StudioPage, StudioPagination, StudioStatus } from '../studio';
 
 const catalogPath = '/admin/products';
+const bulkForm = 'bulk-products';
+const bulkActions = [
+  { value: 'publish', label: 'Publish' },
+  { value: 'draft', label: 'Move to drafts' },
+  { value: 'archive', label: 'Archive', confirm: 'Archive {count}? They leave the shop. Past orders keep them, and you can publish them again later.' },
+];
 export const metadata = { title: 'Studio products' };
 
 export default async function AdminProductsPage({ searchParams }) {
@@ -48,11 +56,13 @@ export default async function AdminProductsPage({ searchParams }) {
         {hasFilters && <Link className="text-link" href={catalogPath}>Clear filters</Link>}
       </form>
       {!products ? <p className="studio-state">The product catalog is currently unavailable.</p> :
-        products.length === 0 ? <p className="studio-state">{hasFilters ? 'No products match these filters.' : filters.page > 1 ? 'There are no products on this page.' : 'No products yet. Add a product to get started.'}</p> : (
+        products.length === 0 ? <p className="studio-state">{hasFilters ? 'No products match these filters.' : filters.page > 1 ? 'There are no products on this page.' : 'No products yet. Add a product to get started.'}</p> : <>
+          <BulkBar formId={bulkForm} action={changeProducts} actions={bulkActions} noun={['product', 'products']} />
           <ul className="studio-list">
             {products.slice(0, studioPageSize).map((product) => (
               <li className="studio-list-row studio-product-row" key={product.slug}>
                 <div className="studio-product-main">
+                  <SelectBox formId={bulkForm} value={product.slug} label={product.name} />
                   <div className="studio-product-thumb">
                     {product.coverUrl ? <img src={product.coverUrl} alt="" loading="lazy" /> : <Package size={21} aria-hidden="true" />}
                   </div>
@@ -66,7 +76,7 @@ export default async function AdminProductsPage({ searchParams }) {
               </li>
             ))}
           </ul>
-        )}
+        </>}
       {products && <StudioPagination path={catalogPath} filters={filters} rowCount={products.length} label="Product pages" />}
     </StudioPage>
   );

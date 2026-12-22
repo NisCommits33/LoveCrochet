@@ -9,9 +9,18 @@ import { listOrders, ordersAvailable } from '../../../lib/order-repository.mjs';
 import { studioListHref, studioListParams, studioPageSize } from '../../../lib/studio-list.mjs';
 import { loadStudioData, StudioHeading, StudioPage, StudioPagination, StudioStatus } from '../studio';
 import { OrderForm } from './order-form';
+import { BulkBar, SelectBox } from '../bulk-bar';
+import { changeOrders } from './actions';
 
 export const metadata = { title: 'Orders' };
 const path = '/admin/orders';
+const bulkForm = 'bulk-orders';
+const bulkActions = [
+  { value: 'confirm', label: 'Confirm' },
+  { value: 'ship', label: 'Mark shipped' },
+  { value: 'deliver', label: 'Mark delivered' },
+  { value: 'cancel', label: 'Cancel', confirm: 'Cancel {count}? Their items go back into stock. This cannot be undone.' },
+];
 const dateFormat = new Intl.DateTimeFormat('en-NP', { timeZone: 'Asia/Kathmandu', dateStyle: 'medium', timeStyle: 'short' });
 
 function OrderDate({ date }) {
@@ -115,16 +124,21 @@ export default async function OrdersPage({ searchParams }) {
           <button type="submit" className="button studio-secondary">Apply filters</button>
           {hasFilters && <Link className="text-link" href={path}>Clear filters</Link>}
         </form>
-        {orders.length === 0 ? <p className="studio-state">{hasFilters ? 'No orders match these filters.' : 'No orders yet.'}</p> : (
+        {orders.length === 0 ? <p className="studio-state">{hasFilters ? 'No orders match these filters.' : 'No orders yet.'}</p> : <>
+          <p className="small studio-bulk-note">Confirming sends each shopper their confirmation email. Set delivery fees on each order first.</p>
+          <BulkBar formId={bulkForm} action={changeOrders} actions={bulkActions} noun={['order', 'orders']} />
           <ul className="studio-list">
             {orders.slice(0, studioPageSize).map((item) => {
               const href = studioListHref(path, { ...filters, request: item.reference });
               return (
                 <li className="studio-list-row studio-request-row" key={item.reference}>
-                  <div>
+                  <div className="studio-row-main">
+                    <SelectBox formId={bulkForm} value={item.reference} label={'order ' + item.reference} />
+                    <div>
                     <Link className="studio-row-title" href={href}>{item.reference}</Link>
                     <p>{item.customer_name} · {item.city}, {item.district} · {formatPrice(item.subtotal)}{item.gift ? ' · Gift' : ''}</p>
                     <p><OrderDate date={item.created_at} /></p>
+                    </div>
                   </div>
                   <StudioStatus value={item.status} labels={orderStatuses} />
                   <Link className="text-link studio-row-action" href={href} aria-label={'Open order ' + item.reference}>Open order <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -132,7 +146,7 @@ export default async function OrdersPage({ searchParams }) {
               );
             })}
           </ul>
-        )}
+        </>}
         <StudioPagination path={path} filters={filters} rowCount={orders.length} label="Order pages" />
       </>}
     </StudioPage>

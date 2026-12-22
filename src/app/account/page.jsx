@@ -7,11 +7,15 @@ import { describeDiscount } from '../../lib/member-discount.mjs';
 import { hasUsedMemberDiscount, listMemberOrders, memberAccountsAvailable, readDiscountSettings } from '../../lib/member-discount-repository.mjs';
 import { orderStatuses } from '../../lib/order.mjs';
 import { signOutCustomer } from './actions';
+import { PageLinks, pageNumber } from '../page-links';
+
+const ordersPerPage = 20;
 
 export const metadata = { title: 'Your account' };
 const dateFormat = new Intl.DateTimeFormat('en-NP', { timeZone: 'Asia/Kathmandu', dateStyle: 'medium' });
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }) {
+  const page = pageNumber((await searchParams).page);
   const customer = await getCustomer({ verify: true });
   if (!customer) redirect('/account/sign-in?next=/account');
 
@@ -23,7 +27,7 @@ export default async function AccountPage() {
     if (database && await memberAccountsAvailable(database)) {
       settings = await readDiscountSettings(database);
       used = await hasUsedMemberDiscount(database, customer.id);
-      orders = await listMemberOrders(database, customer.id);
+      orders = await listMemberOrders(database, customer.id, { offset: (page - 1) * ordersPerPage, limit: ordersPerPage + 1 });
     }
   } catch (error) {
     console.error('Account data could not be loaded', error.code ?? '');
@@ -44,9 +48,9 @@ export default async function AccountPage() {
       </section>
       <section className="account-orders" aria-labelledby="orders-heading">
         <h2 id="orders-heading">Your orders</h2>
-        {orders.length === 0 ? <p>No orders yet.</p> : (
+        {orders.length === 0 ? <p>{page > 1 ? 'No more orders.' : 'No orders yet.'}</p> : (
           <ul className="studio-list">
-            {orders.map((order) => (
+            {orders.slice(0, ordersPerPage).map((order) => (
               <li className="studio-list-row" key={order.reference}>
                 <div>
                   <strong>{order.reference}</strong>
@@ -57,6 +61,7 @@ export default async function AccountPage() {
             ))}
           </ul>
         )}
+        <PageLinks page={page} pages={orders.length > ordersPerPage ? page + 1 : page} label="Order pages" hrefFor={(n) => n > 1 ? '/account?page=' + n : '/account'} />
       </section>
       <form action={signOutCustomer}><button type="submit" className="button studio-secondary">Sign out</button></form>
     </div>

@@ -3,6 +3,9 @@ import { categories, productPricing } from '../../lib/catalog.mjs';
 import { getCatalog } from '../../lib/catalog-source.mjs';
 import { CollectionTiles } from '../collection-tiles';
 import { ProductCard } from '../product-card';
+import { PageLinks, pageNumber } from '../page-links';
+
+const perPage = 24; // fills rows of 2, 3 or 4
 
 export const metadata = { title: 'Collection' };
 
@@ -25,6 +28,9 @@ export default async function Catalog({ searchParams }) {
     const direction = sort === 'price-up' ? 1 : -1;
     visible.sort((a, b) => direction * (startingPrice(a) - startingPrice(b)));
   }
+  const pages = Math.max(1, Math.ceil(visible.length / perPage));
+  const page = Math.min(pageNumber(params.page), pages);
+  const shown = visible.slice((page - 1) * perPage, page * perPage);
   return (
     <div className="container page-content catalog-page">
       <div className="page-intro">
@@ -55,21 +61,23 @@ export default async function Catalog({ searchParams }) {
         </div>
         <button className="button" type="submit">Search</button>
       </form>
-      <p className="catalog-count">{visible.length} {visible.length === 1 ? 'piece' : 'pieces'}</p>
+      <p className="catalog-count">{pages > 1 ? 'Showing ' + ((page - 1) * perPage + 1) + '–' + ((page - 1) * perPage + shown.length) + ' of ' + visible.length + ' pieces' : visible.length + ' ' + (visible.length === 1 ? 'piece' : 'pieces')}</p>
       {visible.length > 0 ? (
-        <div className="product-grid">{visible.map((product) => <ProductCard key={product.slug} product={product} />)}</div>
+        <div className="product-grid">{shown.map((product) => <ProductCard key={product.slug} product={product} />)}</div>
       ) : <p className="empty">{query || readyOnly ? 'No pieces match these filters. ' : 'No products are listed here yet. '}
         {(query || readyOnly) && <Link href={catalogLink(category?.id, '', false, sort)}>Clear filters</Link>}
       </p>}
+      <PageLinks page={page} pages={pages} label="Collection pages" hrefFor={(n) => catalogLink(category?.id, query, readyOnly, sort, n)} />
     </div>
   );
 }
 
-function catalogLink(category, query, readyOnly, sort) {
+function catalogLink(category, query, readyOnly, sort, page = 1) {
   const params = new URLSearchParams();
   if (category) params.set('category', category);
   if (query) params.set('q', query);
   if (readyOnly) params.set('ready', '1');
   if (sort) params.set('sort', sort);
+  if (page > 1) params.set('page', String(page));
   return params.size ? '/products?' + params : '/products';
 }

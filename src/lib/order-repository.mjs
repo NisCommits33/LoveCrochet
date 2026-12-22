@@ -113,6 +113,22 @@ export async function listOrders(database, offset = 0, { query = '', status = ''
   return rows;
 }
 
+// Moves several orders to one status. Each keeps its delivery fee; orders that cannot take that step are skipped.
+export async function updateOrdersStatus(client, references, status) {
+  const { rows } = await client.query(
+    'SELECT reference, status, delivery_fee FROM public.customer_order WHERE reference = ANY($1::text[]) ORDER BY created_at', [references],
+  );
+  const changed = [];
+  const skipped = references.filter((reference) => !rows.some((row) => row.reference === reference));
+  for (const order of rows) {
+    const outcome = nextOrderStatuses[order.status].includes(status)
+      ? await updateOrder(client, order.reference, { fee: order.delivery_fee, status })
+      : { error: true };
+    (outcome.error ? skipped : changed).push(order.reference);
+  }
+  return { changed, skipped };
+}
+
 // Updates the delivery fee and moves the order along. Cancelling returns the stock exactly once.
 export async function updateOrder(client, reference, { fee, status }) {
   await client.query('BEGIN');

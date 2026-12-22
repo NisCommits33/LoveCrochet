@@ -663,3 +663,15 @@ li[data-state="current"] .step-name { color: var(--ds-text); }
 .checkout-form .check-row input { flex: 0 0 20px; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--ds-action); }
 .gift-details .checkout-field-pair { margin-top: 8px; }
 .gift-payment-note { margin: 12px 0 0; }
+
+/* Page links */
+.page-links { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 28px; }
+.page-links ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.page-links li { display: flex; align-items: center; gap: 4px; }
+.page-links ol a { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 22px; color: var(--ds-text); font-weight: 600; text-decoration: none; }
+.page-links ol a:hover { background: var(--ds-surface-neutral); }
+.page-links ol a[aria-current="page"] { color: var(--ds-on-action); background: var(--ds-action); }
+.page-step { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ds-action); font-size: 14px; font-weight: 600; }
+.page-links > :last-child { justify-self: end; }
+.page-gap { color: var(--ds-text-secondary); }
+@media (max-width: 479px) { .page-step { font-size: 0; gap: 0; min-width: 44px; justify-content: center; } }

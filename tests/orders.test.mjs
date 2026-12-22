@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { validateProductInput } from '../src/lib/admin-catalog-input.mjs';
 import { saveAdminProduct } from '../src/lib/admin-catalog-repository.mjs';
-import { listOrders, placeOrder, updateOrder } from '../src/lib/order-repository.mjs';
+import { listOrders, placeOrder, updateOrder, updateOrdersStatus } from '../src/lib/order-repository.mjs';
 import { readOrderInput, readOrderUpdateInput } from '../src/lib/order.mjs';
 
 async function database(t) {
@@ -72,4 +72,20 @@ test('order input needs a payment method and staff updates follow the allowed st
   const skip = new FormData();
   skip.set('status', 'delivered');
   assert.ok(readOrderUpdateInput(skip, 'placed').error);
+});
+
+test('several orders change status together, keep their fees and skip steps that are not allowed', async (t) => {
+  const { db, variantId } = await database(t);
+  const a = (await placeOrder(db, order(variantId, 1, '44444444-4444-4444-8444-444444444441'))).reference;
+  const b = (await placeOrder(db, order(variantId, 1, '44444444-4444-4444-8444-444444444442'))).reference;
+  await updateOrder(db, a, { fee: 250, status: 'confirmed' });
+  assert.equal(await stock(db), 1);
+  const confirmed = await updateOrdersStatus(db, [a, b, 'LCO-0000000000000000'], 'confirmed');
+  assert.deepEqual(confirmed, { changed: [b], skipped: ['LCO-0000000000000000', a] });
+  const cancelled = await updateOrdersStatus(db, [a, b], 'cancelled');
+  assert.deepEqual(cancelled.changed.sort(), [a, b].sort());
+  assert.equal(await stock(db), 3);
+  const fees = Object.fromEntries((await listOrders(db)).map((row) => [row.reference, row.delivery_fee]));
+  assert.deepEqual(fees, { [a]: 250, [b]: null });
+  assert.deepEqual((await updateOrdersStatus(db, [a], 'shipped')).skipped, [a]);
 });

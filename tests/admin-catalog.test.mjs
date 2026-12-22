@@ -65,3 +65,20 @@ test('creates private drafts, publishes edits, retains variant identity and unpu
   assert.equal((await readPublishedProducts(db)).length, 0);
   assert.deepEqual((await readAdminProduct(db, 'ridge-hat')).variants, []);
 });
+
+test('several products change status together and unready ones are not published', async (t) => {
+  const { setProductsStatus } = await import('../src/lib/admin-catalog-repository.mjs');
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec(await readFile(new URL('../database/migrations/001_catalog.sql', import.meta.url), 'utf8'));
+  await saveAdminProduct(db, validateProductInput(input, 'draft'));
+  await saveAdminProduct(db, validateProductInput({ ...input, slug: 'bare-hat', name: 'Bare Hat', coverUrl: '', coverAlt: '' }, 'draft'));
+  const published = await setProductsStatus(db, ['ridge-hat', 'bare-hat', 'missing'], 'published');
+  assert.equal(published.changed, 1);
+  assert.deepEqual(published.skipped.map(({ name }) => name), ['Bare Hat']);
+  assert.match(published.skipped[0].reason, /cover photo/);
+  assert.deepEqual((await readPublishedProducts(db)).map(({ slug }) => slug), ['ridge-hat']);
+  assert.equal((await setProductsStatus(db, ['ridge-hat', 'bare-hat'], 'archived')).changed, 2);
+  assert.equal((await readPublishedProducts(db)).length, 0);
+  assert.equal((await readAdminProduct(db, 'ridge-hat')).variants[0].stock, 3);
+});

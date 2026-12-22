@@ -192,3 +192,17 @@
   .studio-quote-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .studio-quote-offer { grid-column: 1 / -1; }
 }
+
+/* Selecting several rows */
+.studio-check { display: inline-flex; flex-shrink: 0; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.studio-check input { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--ds-action); cursor: pointer; }
+.studio-row-check { min-width: 32px; }
+.studio-row-main { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.studio-bulk { position: sticky; z-index: 5; top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 10px; padding: 6px clamp(12px, 2.3vw, 20px); border: 1px solid var(--ds-divider); border-radius: var(--ds-radius-18); background: var(--ds-surface); }
+.studio-bulk:has(input:checked) { border-color: var(--ds-action); box-shadow: 0 6px 18px #29172718; }
+.studio-bulk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.studio-bulk-actions .button { min-height: 40px; padding: 8px 16px; }
+.studio-bulk p { margin: 0; }
+.studio-bulk-note { margin: 0 0 8px; }
+.studio-danger { color: var(--ds-error-text); border-color: var(--ds-error-accent); }
+.studio-danger:hover { color: var(--ds-on-action); background: var(--ds-error-accent); }

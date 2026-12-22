@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { shopExtrasAvailable } from './restock-repository.mjs';
+import { ProductInputError, validateProductInput } from './admin-catalog-input.mjs';
 
 export async function listAdminProducts(database, { query = '', category = '', status = '', offset = 0, limit = null } = {}) {
   const { rows } = await database.query(`
@@ -32,6 +33,37 @@ export async function readAdminProduct(database, slug) {
     ORDER BY display_rank, id
   `, [slug]);
   return { ...product.rows[0], variants: variants.rows };
+}
+
+const asText = (value) => (value === null || value === undefined ? '' : String(value));
+
+// Changes the status of several products. Publishing applies the same checks as the product editor,
+// and a product that is not ready is skipped with the reason.
+export async function setProductsStatus(database, slugs, status) {
+  const skipped = [];
+  const ready = [];
+  for (const slug of slugs) {
+    const product = await readAdminProduct(database, slug);
+    if (!product) continue;
+    if (status === 'published') {
+      try {
+        validateProductInput({
+          ...product, slug, saleType: product.variants.length ? 'ready' : 'custom',
+          customMin: asText(product.customMin), customMax: asText(product.customMax), makingHours: asText(product.makingHours),
+          variants: product.variants.map((variant) => ({ ...variant, price: asText(variant.price), stock: asText(variant.stock) })),
+        }, 'published');
+      } catch (error) {
+        if (!(error instanceof ProductInputError)) throw error;
+        skipped.push({ name: product.name, reason: error.message.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase()) });
+        continue;
+      }
+    }
+    ready.push(slug);
+  }
+  const { rowCount } = ready.length
+    ? await database.query('UPDATE public.catalog_product SET status = $2 WHERE slug = ANY($1::text[]) AND status <> $2', [ready, status])
+    : { rowCount: 0 };
+  return { changed: rowCount ?? 0, skipped };
 }
 
 export async function saveAdminProduct(database, product, existingSlug) {

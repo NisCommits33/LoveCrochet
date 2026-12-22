@@ -25,10 +25,11 @@ export async function hasUsedMemberDiscount(database, userId) {
   return rows.length > 0;
 }
 
-export async function listMemberOrders(database, userId) {
+// Returns one more row than a page holds, so the caller knows whether a next page exists.
+export async function listMemberOrders(database, userId, { offset = 0, limit = 21 } = {}) {
   const { rows } = await database.query(`
     SELECT reference, status, subtotal::double precision AS subtotal, discount, delivery_fee, created_at
-    FROM public.customer_order WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50
-  `, [userId]);
+    FROM public.customer_order WHERE user_id = $1 ORDER BY created_at DESC, reference DESC LIMIT $2 OFFSET $3
+  `, [userId, limit, offset]);
   return rows;
 }
