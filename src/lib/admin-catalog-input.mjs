@@ -59,7 +59,8 @@ export function validateProductInput(input, status) {
   }
   const options = new Set();
   const variants = submittedVariants.map((variant, index) => {
-    const label = 'Variant ' + (index + 1);
+    const named = typeof variant.colorName === 'string' && variant.colorName.trim() && typeof variant.size === 'string' && variant.size.trim();
+    const label = named ? variant.colorName.trim() + ' · ' + variant.size.trim() : 'Variant ' + (index + 1);
     const colorName = text(variant.colorName, label + ' color', 50, true);
     const size = text(variant.size, label + ' size', 50, true);
     const key = JSON.stringify([colorName.toLowerCase(), size.toLowerCase()]);

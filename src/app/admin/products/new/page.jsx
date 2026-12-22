@@ -4,22 +4,29 @@ import { requireAdmin } from '../../../../lib/admin-auth';
 import { getCatalogDatabase } from '../../../../lib/catalog-source.mjs';
 import { shopExtrasAvailable } from '../../../../lib/restock-repository.mjs';
 import { saveProduct } from '../../actions';
-import { ProductForm } from '../../forms';
+import { ProductEditor } from '../product-editor';
+import { readAdminProduct } from '../../../../lib/admin-catalog-repository.mjs';
 import { loadStudioData, StudioHeading, StudioPage } from '../../studio';
 
 export const metadata = { title: 'Add product' };
 
-export default async function AddProductPage() {
+export default async function AddProductPage({ searchParams }) {
   await requireAdmin();
-  const story = await loadStudioData(async () => {
+  const { from } = await searchParams;
+  const data = await loadStudioData(async () => {
     const database = getCatalogDatabase();
-    return Boolean(database && await shopExtrasAvailable(database));
+    if (!database) return { story: false, source: null };
+    const source = typeof from === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(from) ? await readAdminProduct(database, from) : null;
+    return { story: await shopExtrasAvailable(database), source };
   });
+  // Duplicate copies everything except the web address and photo, which belong to the original.
+  const source = data?.source;
+  const initial = source && { ...source, name: source.name + ' (copy)', slug: '', coverUrl: '', coverAlt: '', status: 'draft' };
   return (
     <StudioPage section="products">
       <Link className="text-link studio-back" href="/admin/products"><ArrowLeft size={16} aria-hidden="true" /> Back to products</Link>
-      <StudioHeading title="Add product" description="Enter the listing details and choose when to publish." />
-      <ProductForm story={Boolean(story)} save={saveProduct.bind(null, null)} />
+      <StudioHeading title={initial ? 'Duplicate ' + source.name : 'Add product'} description={initial ? 'A new draft with the same details. Add its own photo, then publish.' : 'Start with a photo, then fill in the details. Your work is kept on this device until you save.'} />
+      <ProductEditor key={from ?? 'new'} initial={initial} story={Boolean(data?.story)} save={saveProduct.bind(null, null)} />
     </StudioPage>
   );
 }

@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, Eye } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Copy, Eye } from 'lucide-react';
 import { requireAdmin } from '../../../../lib/admin-auth';
 import { readAdminProduct } from '../../../../lib/admin-catalog-repository.mjs';
 import { formatPrice, formatRange } from '../../../../lib/catalog.mjs';
 import { shopExtrasAvailable } from '../../../../lib/restock-repository.mjs';
 import { getCatalogDatabase } from '../../../../lib/catalog-source.mjs';
 import { saveProduct } from '../../actions';
-import { ProductForm } from '../../forms';
+import { ProductEditor } from '../product-editor';
 import { SavedToast } from '../../saved-toast';
 import { loadStudioData, StudioHeading, StudioPage, StudioStatus } from '../../studio';
 import { productStatuses } from '../../../../lib/studio-list.mjs';
@@ -71,10 +71,11 @@ export default async function EditProductPage({ params, searchParams }) {
       <StudioHeading title={product.name}>
         <StudioStatus value={product.status} labels={productStatuses} />
         <Link className="text-link" href={'/admin/products/' + product.slug + '?preview=1'}><Eye size={16} aria-hidden="true" /> Preview saved product</Link>
+        <Link className="text-link" href={'/admin/products/new?from=' + product.slug}><Copy size={16} aria-hidden="true" /> Duplicate</Link>
         {product.status === 'published' && <Link className="text-link" href={'/products/' + product.slug}>View published listing <ArrowUpRight size={16} aria-hidden="true" /></Link>}
       </StudioHeading>
       {saved === '1' && <SavedToast message={'Product saved as ' + product.status} />}
-      <ProductForm key={product.slug + '-' + product.status} product={product} story={story} save={saveProduct.bind(null, product.slug)} />
+      <ProductEditor key={product.slug + '-' + product.status} product={product} story={story} save={saveProduct.bind(null, product.slug)} />
     </StudioPage>
   );
 }

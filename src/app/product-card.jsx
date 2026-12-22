@@ -3,12 +3,14 @@ import { ArrowUpRight } from 'lucide-react';
 import { SaveButton } from './saved-pieces';
 import { categories, formatPrice, formatRange, productPricing } from '../lib/catalog.mjs';
 
-export function ProductCard({ product }) {
+// preview: shown inside the studio editor, without a link or save button.
+export function ProductCard({ product, preview = false }) {
   const { price, ready, from } = productPricing(product);
   const category = categories.find((item) => item.id === product.category);
+  const Wrapper = preview ? 'div' : Link;
   return (
     <article className="product-card">
-      <Link href={'/products/' + product.slug} className="product-card-link">
+      <Wrapper {...(preview ? { className: 'product-card-link' } : { href: '/products/' + product.slug, className: 'product-card-link' })}>
         <div className="card-media">
           {product.image ? (
             <img src={product.image.url} alt={product.image.alt} loading="lazy" />
@@ -29,12 +31,12 @@ export function ProductCard({ product }) {
           </div>
           <h3>{product.name}</h3>
           <p className="product-price">
-            {price === null ? formatRange(product.customRange) : (from ? 'From ' : '') + formatPrice(price)}
+            {price === null ? (product.customRange ? formatRange(product.customRange) : 'Price not set') : (from ? 'From ' : '') + formatPrice(price)}
           </p>
           <span className="product-card-action">View options <ArrowUpRight aria-hidden="true" size={14} /></span>
         </div>
-      </Link>
-      <SaveButton slug={product.slug} name={product.name} />
+      </Wrapper>
+      {!preview && <SaveButton slug={product.slug} name={product.name} />}
     </article>
   );
 }
