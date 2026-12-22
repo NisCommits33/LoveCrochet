@@ -10,7 +10,7 @@ import { ProductCard } from '../../product-card';
 import { useActionToast, useToast } from '../../toast';
 import { useRequiredFields } from '../../use-required-fields';
 
-const fieldNames = ['name', 'slug', 'category', 'description', 'material', 'care', 'coverUrl', 'coverAlt', 'customMin', 'customMax', 'makingHours', 'makingStory'];
+const fieldNames = ['name', 'slug', 'category', 'description', 'material', 'care', 'coverUrl', 'coverAlt', 'leadDays', 'makingHours', 'makingStory'];
 const defaultsKey = 'lovecrochet-studio-defaults';
 const text = (value) => (value === null || value === undefined ? '' : String(value));
 
@@ -135,7 +135,8 @@ function MorePhotos({ extras, setExtras, onChange }) {
 
 // product: the saved product being edited. initial: values for a new product, such as a copy of another.
 // gallery: the saved extra photos, or null when the shop cannot store them yet.
-export function ProductEditor({ product, initial, save, story = false, gallery = null }) {
+// madeToOrder: whether the shop can store made-to-order products yet (database update 013).
+export function ProductEditor({ product, initial, save, story = false, gallery = null, madeToOrder = false }) {
   const start = product ?? initial ?? {};
   const toast = useToast();
   const chosenPhoto = useRef(null);
@@ -144,7 +145,8 @@ export function ProductEditor({ product, initial, save, story = false, gallery =
   const startVariants = useMemo(() => rowsFromVariants(start.variants), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [fields, setFields] = useState(() => Object.fromEntries(fieldNames.map((name) => [name, text(start[name])])));
-  const [saleType, setSaleType] = useState(start.name && !start.variants?.length && start.customMin != null ? 'custom' : 'ready');
+  const [saleType, setSaleType] = useState(start.madeToOrder || (start.name && !start.variants?.length && start.customMin != null) ? 'custom' : 'ready');
+  const custom = saleType === 'custom';
   const [colors, setColors] = useState(startVariants.colors);
   const [sizes, setSizes] = useState(startVariants.sizes);
   const [excluded, setExcluded] = useState(startVariants.excluded);
@@ -256,8 +258,8 @@ export function ProductEditor({ product, initial, save, story = false, gallery =
   const cardProduct = {
     slug: fields.slug || 'preview', name: fields.name || 'Product name', category: fields.category || 'accessories',
     image: photoUrl ? { url: photoUrl, alt: '' } : null, color: 'var(--ds-surface-neutral)',
-    customRange: saleType === 'custom' && Number(fields.customMin) ? [Number(fields.customMin), Number(fields.customMax) || Number(fields.customMin)] : null,
-    variants: saleType === 'ready' ? rows.filter((row) => Number(row.price) > 0).map((row) => ({ price: Number(row.price), stock: Number(row.stock) || 0 })) : [],
+    madeToOrder: custom,
+    variants: rows.filter((row) => Number(row.price) > 0).map((row) => ({ price: Number(row.price), stock: custom ? 1 : Number(row.stock) || 0 })),
   };
   const published = product?.status === 'published';
 
@@ -307,16 +309,24 @@ export function ProductEditor({ product, initial, save, story = false, gallery =
         </section>
 
         <section className="admin-panel editor-section" aria-labelledby="editor-selling">
-          <h2 id="editor-selling">Price and stock</h2>
+          <h2 id="editor-selling">{custom ? 'Price and making time' : 'Price and stock'}</h2>
           <div className="sale-type">
-            {[['ready', 'Ready to ship', 'Finished pieces in stock.'], ['custom', 'Made to order', 'Shoppers request one and you quote.']].map(([value, title, note]) => (
-              <label key={value} className="sale-type-option">
-                <input type="radio" name="saleType" value={value} checked={saleType === value} onChange={() => edit(() => setSaleType(value))} />
-                <span><strong>{title}</strong><span>{note}</span></span>
-              </label>
-            ))}
+            {[['ready', 'Ready to ship', 'Finished pieces in stock.'], ['custom', 'Made to order', 'You make it after someone orders. No stock to count.']].map(([value, title, note]) => {
+              const unavailable = value === 'custom' && !madeToOrder && !custom;
+              return (
+                <label key={value} className="sale-type-option">
+                  <input type="radio" name="saleType" value={value} checked={saleType === value} disabled={unavailable} onChange={() => edit(() => setSaleType(value))} />
+                  <span><strong>{title}</strong><span>{unavailable ? 'Available after database update 013.' : note}</span></span>
+                </label>
+              );
+            })}
           </div>
-          {saleType === 'ready' ? <>
+          {custom && (
+            <Field label="Days to make" optional hint="Shown to shoppers as “Made for you in about … days”.">
+              <input name="leadDays" type="number" min={1} max={180} inputMode="numeric" value={fields.leadDays} onChange={onField} />
+            </Field>
+          )}
+          <>
             <TagInput label="Colours" tags={colors} placeholder="Type a colour, then press Enter" hint="For example Rose, Oat. Separate several with commas."
               onAdd={(values) => edit(() => updateOptions(values.reduce((list, value) => addTag(list, value), colors), sizes, excluded))}
               onRemove={(tag) => edit(() => updateOptions(colors.filter((item) => item !== tag), sizes, excluded))} />
@@ -326,7 +336,7 @@ export function ProductEditor({ product, initial, save, story = false, gallery =
               onRemove={(tag) => edit(() => updateOptions(colors, sizes.filter((item) => item !== tag), excluded))} />
             {rows.length > 0 && <>
               <div className="fill-row">
-                {[['price', 'Same price for all (NPR)'], ['stock', 'Same stock for all']].map(([key, label]) => (
+                {[['price', 'Same price for all (NPR)'], ...(custom ? [] : [['stock', 'Same stock for all']])].map(([key, label]) => (
                   <div className="fill-field" key={key}>
                     <label htmlFor={'fill-' + key}>{label}</label>
                     <span><input id={'fill-' + key} type="number" min={key === 'price' ? 1 : 0} inputMode="numeric" value={fill[key]}
@@ -337,7 +347,7 @@ export function ProductEditor({ product, initial, save, story = false, gallery =
                 ))}
               </div>
               <table className="option-table">
-                <thead><tr><th scope="col">Option</th><th scope="col">Price (NPR)</th><th scope="col">Stock</th><th scope="col"><span className="visually-hidden">Remove</span></th></tr></thead>
+                <thead><tr><th scope="col">Option</th><th scope="col">Price (NPR)</th>{!custom && <th scope="col">Stock</th>}<th scope="col"><span className="visually-hidden">Remove</span></th></tr></thead>
                 <tbody>{rows.map((row) => {
                   const label = row.colorName + ' · ' + row.size;
                   return (
@@ -346,11 +356,11 @@ export function ProductEditor({ product, initial, save, story = false, gallery =
                         <input type="hidden" name="variantColor" value={row.colorName} /><input type="hidden" name="variantSize" value={row.size} />
                       </th>
                       <td data-label="Price (NPR)"><input name="variantPrice" type="number" min={1} inputMode="numeric" required aria-label={'Price for ' + label} value={row.price} onChange={(event) => setRow(row.id, 'price', event.target.value)} /></td>
-                      <td data-label="Stock"><span className="stock-step">
+                      {custom ? <td hidden><input type="hidden" name="variantStock" value="0" /></td> : <td data-label="Stock"><span className="stock-step">
                         <button type="button" aria-label={'One less ' + label} disabled={!(Number(row.stock) > 0)} onClick={() => setRow(row.id, 'stock', String(Math.max(0, (Number(row.stock) || 0) - 1)))}><Minus size={14} aria-hidden="true" /></button>
                         <input name="variantStock" type="number" min={0} inputMode="numeric" required aria-label={'Stock for ' + label} value={row.stock} onChange={(event) => setRow(row.id, 'stock', event.target.value)} />
                         <button type="button" aria-label={'One more ' + label} onClick={() => setRow(row.id, 'stock', String((Number(row.stock) || 0) + 1))}><Plus size={14} aria-hidden="true" /></button>
-                      </span></td>
+                      </span></td>}
                       <td><button type="button" className="option-remove" aria-label={'Remove ' + label} onClick={() => edit(() => updateOptions(colors, sizes, [...excluded, rowKey(row.colorName, row.size)]))}><X size={16} aria-hidden="true" /></button></td>
                     </tr>
                   );
@@ -368,12 +378,7 @@ export function ProductEditor({ product, initial, save, story = false, gallery =
                 } catch { toast.error('This browser could not save the defaults.'); }
               }}>Use these sizes, materials and care for new {categories.find((item) => item.id === fields.category)?.name.toLowerCase()}</button>
             )}
-          </> : (
-            <div className="studio-field-grid">
-              <Field label="Lowest price (NPR)" required><input name="customMin" type="number" min={1} inputMode="numeric" required value={fields.customMin} onChange={onField} /></Field>
-              <Field label="Highest price (NPR)" required><input name="customMax" type="number" min={1} inputMode="numeric" required value={fields.customMax} onChange={onField} /></Field>
-            </div>
-          )}
+          </>
         </section>
 
         <details className="admin-panel editor-section editor-more" onInvalidCapture={(event) => { event.currentTarget.open = true; }}>

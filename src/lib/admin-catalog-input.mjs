@@ -48,14 +48,11 @@ export function validateProductInput(input, status) {
   if (saleType !== undefined && !['ready', 'custom'].includes(saleType)) {
     throw new ProductInputError('Choose whether the product is ready to ship or made to order.');
   }
-  const hasRange = saleType !== 'ready' && Boolean(input.customMin || input.customMax);
-  const customMin = hasRange ? integer(input.customMin, 'Custom minimum price', 1) : null;
-  const customMax = hasRange ? integer(input.customMax, 'Custom maximum price', 1) : null;
-  if (hasRange && customMax < customMin) throw new ProductInputError('The custom maximum price must be at least the minimum.');
-
-  const submittedVariants = saleType === 'custom' ? [] : input.variants;
+  // Made to order: bought at a fixed price per option like ready-to-ship, but made after the order, so stock is not counted.
+  const madeToOrder = saleType === 'custom';
+  const submittedVariants = input.variants;
   if (!Array.isArray(submittedVariants) || submittedVariants.length > 30) {
-    throw new ProductInputError('Use up to 30 stocked variants per product.');
+    throw new ProductInputError('Use up to 30 options per product.');
   }
   const options = new Set();
   const variants = submittedVariants.map((variant, index) => {
@@ -66,18 +63,18 @@ export function validateProductInput(input, status) {
     const key = JSON.stringify([colorName.toLowerCase(), size.toLowerCase()]);
     if (options.has(key)) throw new ProductInputError('Duplicate color and size combination.');
     options.add(key);
-    return { colorName, size, price: integer(variant.price, label + ' price', 1), stock: integer(variant.stock, label + ' stock', 0) };
+    return { colorName, size, price: integer(variant.price, label + ' price', 1), stock: madeToOrder ? 0 : integer(variant.stock, label + ' stock', 0) };
   });
 
   const description = text(input.description, 'Description', 3000);
   if (status === 'published') {
     if (!coverUrl || !description) throw new ProductInputError('Add a description and cover photo before publishing.');
-    if (saleType === 'ready' && !variants.length) throw new ProductInputError('Add at least one ready-to-ship variant before publishing.');
-    if (saleType === 'custom' && !hasRange) throw new ProductInputError('Enter a made-to-order price range before publishing.');
-    if (!hasRange && !variants.length) throw new ProductInputError('Add a stocked variant or a custom price range before publishing.');
+    if (!variants.length) throw new ProductInputError('Add at least one colour and size with a price before publishing.');
   }
   return {
-    slug, name, category, status, description, coverUrl, coverAlt, customMin, customMax, variants,
+    // Price ranges are no longer used: every product is bought at a fixed price per option.
+    slug, name, category, status, description, coverUrl, coverAlt, customMin: null, customMax: null, variants, madeToOrder,
+    leadDays: madeToOrder && input.leadDays ? integer(input.leadDays, 'Days to make', 1, 180) : null,
     material: text(input.material, 'Materials', 250), care: text(input.care, 'Care', 500),
     makingHours: input.makingHours ? integer(input.makingHours, 'Hours to make', 1, 2000) : null,
     makingStory: text(input.makingStory, 'Making story', 1500),

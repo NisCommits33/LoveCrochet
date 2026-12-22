@@ -31,8 +31,10 @@ test('the checklist matches what publishing needs', () => {
   assert.ok(publishChecklist(ready).every((item) => item.done));
   assert.equal(publishChecklist({ ...ready, rows: [{ price: '', stock: '1' }] }).find((item) => item.id === 'price').done, false);
   assert.equal(publishChecklist({ ...ready, rows: [] }).find((item) => item.id === 'price').label, 'At least one colour and size');
-  const custom = { ...ready, saleType: 'custom', rows: [], customMin: '2000', customMax: '1500' };
-  assert.equal(publishChecklist(custom).find((item) => item.id === 'price').done, false);
-  assert.equal(publishChecklist({ ...custom, customMax: '3000' }).find((item) => item.id === 'price').done, true);
+  // Made to order needs a price for every option but no stock.
+  const custom = { ...ready, saleType: 'custom', rows: [{ price: '2000', stock: '' }] };
+  assert.equal(publishChecklist(custom).find((item) => item.id === 'price').done, true);
+  assert.equal(publishChecklist(custom).find((item) => item.id === 'price').label, 'Price for every option');
+  assert.equal(publishChecklist({ ...custom, rows: [{ price: '', stock: '' }] }).find((item) => item.id === 'price').done, false);
   assert.equal(publishChecklist({ ...ready, hasPhoto: false }).find((item) => item.id === 'photo').done, false);
 });

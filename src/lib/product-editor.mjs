@@ -54,15 +54,13 @@ export const rowKey = key;
 const whole = (value) => /^\d+$/.test(String(value).trim());
 
 // What still stands between this product and the shop. Mirrors the checks the server makes on publishing.
-export function publishChecklist({ name, category, description, hasPhoto, saleType, rows, customMin, customMax }) {
-  const priced = rows.length > 0 && rows.every((row) => whole(row.price) && Number(row.price) > 0 && whole(row.stock));
-  const range = whole(customMin) && whole(customMax) && Number(customMin) > 0 && Number(customMax) >= Number(customMin);
+export function publishChecklist({ name, category, description, hasPhoto, saleType, rows }) {
+  const madeToOrder = saleType === 'custom';
+  const priced = rows.length > 0 && rows.every((row) => whole(row.price) && Number(row.price) > 0 && (madeToOrder || whole(row.stock)));
   return [
     { id: 'name', label: 'Name and category', done: Boolean(name.trim() && category) },
     { id: 'photo', label: 'Photo', done: hasPhoto },
     { id: 'description', label: 'Description', done: Boolean(description.trim()) },
-    saleType === 'custom'
-      ? { id: 'price', label: 'Price range', done: range }
-      : { id: 'price', label: rows.length ? 'Price and stock for every option' : 'At least one colour and size', done: priced },
+    { id: 'price', label: !rows.length ? 'At least one colour and size' : madeToOrder ? 'Price for every option' : 'Price and stock for every option', done: priced },
   ];
 }

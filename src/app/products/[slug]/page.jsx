@@ -73,6 +73,7 @@ export default async function ProductPage({ params }) {
           <p>{product.description}</p>
           {product.variants.length > 0 ? (
             <VariantPicker key={product.slug} variants={product.variants} inventory={buildInventory(products)}
+              madeToOrder={product.madeToOrder} leadDays={product.leadDays}
               guide={<SizeGuide category={product.category} />} restock={restock ? RestockForm : undefined} />
           ) : product.customRange && (
             <section className="variant-panel" aria-labelledby="custom-heading">

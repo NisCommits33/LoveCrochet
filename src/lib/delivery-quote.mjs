@@ -82,6 +82,7 @@ export function buildQuoteSnapshot(lines, inventory) {
       variantId, quantity, price,
       productSlug: variant.productSlug, productName: variant.productName,
       colorName: variant.colorName, size: variant.size,
+      ...(variant.madeToOrder && { madeToOrder: true }),
     });
     subtotal += price * quantity;
   }

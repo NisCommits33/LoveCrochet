@@ -2,10 +2,17 @@ import { randomUUID } from 'node:crypto';
 import { shopExtrasAvailable } from './restock-repository.mjs';
 import { ProductInputError, validateProductInput } from './admin-catalog-input.mjs';
 
+// Made-to-order products arrive with migration 013.
+export async function madeToOrderAvailable(database) {
+  const { rows } = await database.query(`SELECT EXISTS (SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'catalog_product' AND column_name = 'made_to_order') AS available`);
+  return rows[0].available;
+}
+
 export async function listAdminProducts(database, { query = '', category = '', status = '', offset = 0, limit = null } = {}) {
   const { rows } = await database.query(`
     SELECT p.slug, p.name, p.category_id AS category, p.status, p.cover_url AS "coverUrl",
-           COALESCE(SUM(v.stock), 0)::bigint AS stock
+           COALESCE(SUM(v.stock), 0)::bigint AS stock, COALESCE((to_jsonb(p) ->> 'made_to_order')::boolean, false) AS "madeToOrder"
     FROM public.catalog_product p
     LEFT JOIN public.catalog_variant v ON p.slug = v.product_slug AND v.active
     WHERE (strpos(lower(p.name), lower($1)) > 0 OR strpos(lower(p.slug), lower($1)) > 0 OR $1 = '')
@@ -22,7 +29,8 @@ export async function readAdminProduct(database, slug) {
   const product = await database.query(`
     SELECT slug, name, category_id AS category, status, description, material, care,
            cover_url AS "coverUrl", cover_alt AS "coverAlt", custom_min AS "customMin", custom_max AS "customMax",
-           (to_jsonb(p) ->> 'making_hours')::integer AS "makingHours", COALESCE(to_jsonb(p) ->> 'making_story', '') AS "makingStory"
+           (to_jsonb(p) ->> 'making_hours')::integer AS "makingHours", COALESCE(to_jsonb(p) ->> 'making_story', '') AS "makingStory",
+           COALESCE((to_jsonb(p) ->> 'made_to_order')::boolean, false) AS "madeToOrder", (to_jsonb(p) ->> 'lead_days')::integer AS "leadDays"
     FROM public.catalog_product p WHERE slug = $1
   `, [slug]);
   if (!product.rows.length) return null;
@@ -48,7 +56,7 @@ export async function setProductsStatus(database, slugs, status) {
     if (status === 'published') {
       try {
         validateProductInput({
-          ...product, slug, saleType: product.variants.length ? 'ready' : 'custom',
+          ...product, slug, saleType: product.madeToOrder ? 'custom' : 'ready', leadDays: asText(product.leadDays),
           customMin: asText(product.customMin), customMax: asText(product.customMax), makingHours: asText(product.makingHours),
           variants: product.variants.map((variant) => ({ ...variant, price: asText(variant.price), stock: asText(variant.stock) })),
         }, 'published');
@@ -91,6 +99,12 @@ export async function saveAdminProduct(database, product, existingSlug, { within
 
     if (await shopExtrasAvailable(database)) {
       await database.query('UPDATE public.catalog_product SET making_hours = $2, making_story = $3 WHERE slug = $1', [values[0], product.makingHours, product.makingStory]);
+    }
+
+    if (await madeToOrderAvailable(database)) {
+      await database.query('UPDATE public.catalog_product SET made_to_order = $2, lead_days = $3 WHERE slug = $1', [values[0], product.madeToOrder, product.leadDays]);
+    } else if (product.madeToOrder) {
+      throw new ProductInputError('Made-to-order products need database update 013. Ask the developer to apply it.');
     }
 
     await database.query('UPDATE public.catalog_variant SET active = false WHERE product_slug = $1 AND active', [values[0]]);

@@ -68,7 +68,7 @@ export default async function AdminProductsPage({ searchParams }) {
                   </div>
                   <div>
                     <Link className="studio-row-title" href={'/admin/products/' + product.slug}>{product.name}</Link>
-                    <p>{categories.find(({ id }) => id === product.category)?.name} · {product.stock} in stock</p>
+                    <p>{categories.find(({ id }) => id === product.category)?.name} · {product.madeToOrder ? 'Made to order' : product.stock + ' in stock'}</p>
                   </div>
                 </div>
                 <StudioStatus value={product.status} labels={productStatuses} />

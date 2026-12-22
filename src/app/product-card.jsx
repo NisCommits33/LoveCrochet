@@ -5,7 +5,7 @@ import { categories, formatPrice, formatRange, productPricing } from '../lib/cat
 
 // preview: shown inside the studio editor, without a link or save button.
 export function ProductCard({ product, preview = false }) {
-  const { price, ready, from } = productPricing(product);
+  const { price, ready, from, madeToOrder } = productPricing(product);
   const category = categories.find((item) => item.id === product.category);
   const Wrapper = preview ? 'div' : Link;
   return (
@@ -22,12 +22,11 @@ export function ProductCard({ product, preview = false }) {
         </div>
         <div className="product-card-copy">
           <div className="product-availability">
-            {price !== null && (
+            {madeToOrder ? <span className="availability availability-made">Made to order</span> : price !== null && (
               <span className={ready ? 'availability availability-in-stock' : 'availability'}>
                 {ready ? 'Ready to ship' : 'Out of stock'}
               </span>
             )}
-            {price === null && product.customRange && <span className="availability">Made to order</span>}
           </div>
           <h3>{product.name}</h3>
           <p className="product-price">

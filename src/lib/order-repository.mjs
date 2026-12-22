@@ -47,11 +47,13 @@ export async function placeOrder(client, { requestKey, contact, destination, lin
     }
     for (const item of snapshot.items) {
       const { rowCount } = await client.query(`
-        UPDATE catalog_variant v SET stock = v.stock - $2
+        UPDATE catalog_variant v SET stock = CASE WHEN $4 THEN v.stock ELSE v.stock - $2 END
         FROM catalog_product p
-        WHERE v.id = $1 AND v.active AND v.stock >= $2 AND v.price = $3
+        WHERE v.id = $1 AND v.active AND v.price = $3
           AND p.slug = v.product_slug AND p.status = 'published'
-      `, [item.variantId, item.quantity, item.price]);
+          -- Made-to-order pieces are made after the order, so they use no stock; the product must still be made to order.
+          AND CASE WHEN $4 THEN COALESCE((to_jsonb(p) ->> 'made_to_order')::boolean, false) ELSE v.stock >= $2 END
+      `, [item.variantId, item.quantity, item.price, item.madeToOrder === true]);
       if (rowCount !== 1) {
         await client.query('ROLLBACK');
         return { error: 'An item just sold out or changed price. Review your bag and try again.' };
@@ -156,7 +158,7 @@ export async function updateOrder(client, reference, { fee, status }) {
       return { error: 'That status change is not allowed.' };
     }
     if (status === 'cancelled' && order.status !== 'cancelled') {
-      for (const item of order.items) {
+      for (const item of order.items.filter((line) => !line.madeToOrder)) {
         await client.query('UPDATE catalog_variant SET stock = stock + $2 WHERE id = $1', [item.variantId, item.quantity]);
       }
     }

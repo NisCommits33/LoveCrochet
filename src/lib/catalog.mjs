@@ -51,7 +51,8 @@ export function productPricing(product) {
   const price = pricedVariants.length ? Math.min(...pricedVariants.map((variant) => variant.price)) : null;
   return {
     price,
-    ready: stockedVariants.length > 0,
+    madeToOrder: Boolean(product.madeToOrder),
+    ready: !product.madeToOrder && stockedVariants.length > 0,
     from: pricedVariants.some((variant) => variant.price !== price),
   };
 }

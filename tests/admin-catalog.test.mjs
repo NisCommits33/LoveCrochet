@@ -33,11 +33,18 @@ test('a product is either ready to ship or made to order', () => {
   const ready = validateProductInput({ ...input, saleType: 'ready' }, 'published');
   assert.equal(ready.customMin, null);
   assert.equal(ready.variants.length, 1);
-  const custom = validateProductInput({ ...input, saleType: 'custom' }, 'published');
-  assert.equal(custom.variants.length, 0);
-  assert.equal(custom.customMax, 2500);
-  assert.throws(() => validateProductInput({ ...input, saleType: 'ready', variants: [] }, 'published'), /ready-to-ship variant/);
-  assert.throws(() => validateProductInput({ ...input, saleType: 'custom', customMin: '', customMax: '' }, 'published'), /price range/);
+  assert.equal(ready.madeToOrder, false);
+  // Made to order keeps its options and prices, but never counts stock, and price ranges are dropped.
+  const custom = validateProductInput({ ...input, saleType: 'custom', leadDays: '14', variants: [{ ...input.variants[0], stock: '' }] }, 'published');
+  assert.equal(custom.madeToOrder, true);
+  assert.equal(custom.variants.length, 1);
+  assert.equal(custom.variants[0].stock, 0);
+  assert.equal(custom.leadDays, 14);
+  assert.equal(custom.customMax, null);
+  assert.equal(validateProductInput({ ...input, saleType: 'ready', leadDays: '14' }, 'published').leadDays, null);
+  assert.throws(() => validateProductInput({ ...input, saleType: 'custom', leadDays: '500' }, 'draft'), /Days to make/);
+  assert.throws(() => validateProductInput({ ...input, saleType: 'ready', variants: [] }, 'published'), /colour and size/);
+  assert.throws(() => validateProductInput({ ...input, saleType: 'custom', variants: [] }, 'published'), /colour and size/);
   assert.throws(() => validateProductInput({ ...input, saleType: 'both' }, 'draft'), /ready to ship or made to order/);
 });
 

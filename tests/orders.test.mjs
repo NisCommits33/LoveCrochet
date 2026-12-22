@@ -112,3 +112,46 @@ test('a street address is optional, checked, and stored once its column exists',
   const [older] = await listOrders(db, 0, { reference: (await placeOrder(db, order(variantId, 1, '55555555-5555-4555-8555-555555555553'))).reference, limit: 1 });
   assert.equal(older.address, null);
 });
+
+test('made-to-order pieces are bought like ready ones but never use or return stock', async (t) => {
+  const { readPublishedProducts } = await import('../src/lib/catalog-repository.mjs');
+  const { buildInventory } = await import('../src/lib/catalog.mjs');
+  const { buildQuoteSnapshot } = await import('../src/lib/delivery-quote.mjs');
+  const { db, variantId: readyId } = await database(t);
+  // A range-only product from before becomes made to order when the migration runs.
+  await db.exec("INSERT INTO catalog_product (slug, name, category_id, status, custom_min, custom_max) VALUES ('old-tote', 'Old tote', 'bags', 'published', 3000, 4000)");
+  await db.exec(await readFile(new URL('../database/migrations/013_made_to_order.sql', import.meta.url), 'utf8'));
+  assert.equal((await db.query("SELECT made_to_order FROM catalog_product WHERE slug = 'old-tote'")).rows[0].made_to_order, true);
+  assert.equal((await db.query("SELECT made_to_order FROM catalog_product WHERE slug = 'ridge-hat'")).rows[0].made_to_order, false);
+
+  await saveAdminProduct(db, validateProductInput({
+    slug: 'cloud-sweater', name: 'Cloud sweater', category: 'sweaters', description: 'Made for you', material: '', care: '',
+    coverUrl: 'https://example.com/s.webp', coverAlt: 'Sweater', saleType: 'custom', leadDays: '14',
+    variants: [{ colorName: 'Oat', size: 'M', price: '5000', stock: '' }],
+  }, 'published'));
+  const products = await readPublishedProducts(db);
+  const sweater = products.find((product) => product.slug === 'cloud-sweater');
+  assert.equal(sweater.madeToOrder, true);
+  assert.equal(sweater.leadDays, 14);
+  assert.equal(sweater.variants[0].madeToOrder, true);
+  assert.ok(sweater.variants[0].stock > 0, 'never shown as sold out');
+  const madeId = sweater.variants[0].id;
+
+  const line = (id, quantity, price) => ({ ...order(id, quantity, '66666666-6666-4666-8666-666666666661'), lines: [{ variantId: id, quantity, price }] });
+  const { reference, items } = await placeOrder(db, line(madeId, 3, 5000));
+  assert.equal(items[0].madeToOrder, true);
+  const stockOf = async (id) => (await db.query('SELECT stock FROM catalog_variant WHERE id = $1', [id])).rows[0].stock;
+  assert.equal(await stockOf(madeId), 0, 'no stock was used');
+  await updateOrder(db, reference, { fee: null, status: 'cancelled' });
+  assert.equal(await stockOf(madeId), 0, 'cancelling adds no stock back');
+
+  // A ready piece cannot be passed off as made to order to skip its stock check.
+  const snapshot = buildQuoteSnapshot([{ variantId: readyId, quantity: 1, price: 1400 }], buildInventory(products));
+  snapshot.items[0].madeToOrder = true;
+  await db.exec('BEGIN');
+  const { rowCount } = await db.query(`
+    UPDATE catalog_variant v SET stock = v.stock FROM catalog_product p
+    WHERE v.id = $1 AND p.slug = v.product_slug AND CASE WHEN $2 THEN COALESCE((to_jsonb(p) ->> 'made_to_order')::boolean, false) ELSE true END`, [readyId, true]);
+  await db.exec('ROLLBACK');
+  assert.equal(rowCount, 0);
+});

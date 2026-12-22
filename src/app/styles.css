@@ -227,6 +227,8 @@ p { margin: .65rem 0 1rem; }
 .product-card-link:hover .product-card-action { text-decoration: underline; }
 .availability { color: var(--ds-text-secondary); background: var(--ds-surface-pink); font-size: .75rem; border-radius: var(--ds-button-radius); padding: .2rem .55rem; }
 .availability-in-stock { color: var(--ds-success-text); background: var(--ds-surface-sage); }
+.availability-made { color: var(--ds-action); background: var(--ds-surface-pink); }
+.made-note { margin: -4px 0 12px; color: var(--ds-text-secondary); }
 
 .custom-feature { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; margin-bottom: 45px; background: var(--ds-custom-surface); border-radius: var(--ds-summary-radius); }
 .custom-photo { display: block; width: 100%; aspect-ratio: 1.55; height: 100%; object-fit: cover; }

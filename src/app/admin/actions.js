@@ -49,7 +49,7 @@ export async function saveProduct(existingSlug, _state, form) {
   if ([sizes, prices, quantities].some((column) => column.length !== colors.length)) {
     return { error: 'The variant form is incomplete. Check each row.' };
   }
-  const fields = ['name', 'category', 'description', 'material', 'care', 'coverUrl', 'coverAlt', 'customMin', 'customMax', 'saleType', 'makingHours', 'makingStory'];
+  const fields = ['name', 'category', 'description', 'material', 'care', 'coverUrl', 'coverAlt', 'saleType', 'leadDays', 'makingHours', 'makingStory'];
   const input = Object.fromEntries(fields.map((field) => [field, form.get(field)]));
   input.slug = existingSlug ?? form.get('slug');
   input.variants = colors.map((colorName, index) => ({
