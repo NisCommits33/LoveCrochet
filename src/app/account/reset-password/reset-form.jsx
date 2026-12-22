@@ -7,7 +7,7 @@ import { Field } from '../../form-field';
 import { useToast } from '../../toast';
 import { useRequiredFields } from '../../use-required-fields';
 
-export function ResetPasswordForm() {
+export function ResetPasswordForm({ destination = '/account' }) {
   const router = useRouter();
   const toast = useToast();
   const requiredFields = useRequiredFields();
@@ -23,7 +23,7 @@ export function ResetPasswordForm() {
     setPending(false);
     if (error) return toast.error(error.message.length < 120 ? error.message : 'We could not change your password.');
     toast.success('Password changed');
-    router.push('/account');
+    router.push(destination);
     router.refresh();
   }
 

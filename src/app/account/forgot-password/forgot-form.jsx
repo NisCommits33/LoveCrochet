@@ -6,7 +6,8 @@ import { Field } from '../../form-field';
 import { useToast } from '../../toast';
 import { useRequiredFields } from '../../use-required-fields';
 
-export function ForgotPasswordForm() {
+// next is where the emailed link lands once it has signed the person in.
+export function ForgotPasswordForm({ next = '/account/reset-password' }) {
   const toast = useToast();
   const requiredFields = useRequiredFields();
   const [pending, setPending] = useState(false);
@@ -17,7 +18,7 @@ export function ForgotPasswordForm() {
     const email = String(new FormData(event.currentTarget).get('email')).trim();
     setPending(true);
     const { error } = await createClient().auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + '/auth/callback?next=' + encodeURIComponent('/account/reset-password'),
+      redirectTo: window.location.origin + '/auth/callback?next=' + encodeURIComponent(next),
     });
     setPending(false);
     if (error && error.status === 429) {
