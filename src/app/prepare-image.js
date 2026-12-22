@@ -1,10 +1,9 @@
 'use client';
 
-const maxSide = 1600;
-const maxBytes = 850 * 1024;
 
 // Shrinks a photo from the device to a web-sized WebP (or JPEG) before upload.
-export async function prepareImage(file) {
+// Extra gallery photos use a smaller limit, so several fit in one save.
+export async function prepareImage(file, { maxSide = 1600, maxBytes = 850 * 1024 } = {}) {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');

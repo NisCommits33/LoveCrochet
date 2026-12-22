@@ -66,7 +66,8 @@ export async function setProductsStatus(database, slugs, status) {
   return { changed: rowCount ?? 0, skipped };
 }
 
-export async function saveAdminProduct(database, product, existingSlug) {
+// withinSave runs before COMMIT, so photos and details are saved together or not at all.
+export async function saveAdminProduct(database, product, existingSlug, { withinSave } = {}) {
   const values = [
     existingSlug ?? product.slug, product.name, product.category, product.status, product.description,
     product.material, product.care, product.coverUrl || null, product.coverAlt || null, product.customMin, product.customMax,
@@ -101,6 +102,7 @@ export async function saveAdminProduct(database, product, existingSlug) {
           price = EXCLUDED.price, stock = EXCLUDED.stock, display_rank = EXCLUDED.display_rank, active = true
       `, [randomUUID(), values[0], variant.colorName, variant.size, variant.price, variant.stock, index]);
     }
+    if (withinSave) await withinSave(database);
     await database.query('COMMIT');
   } catch (error) {
     await database.query('ROLLBACK');

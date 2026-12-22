@@ -5,6 +5,7 @@ import { buildInventory, categories, formatRange } from '../../../lib/catalog.mj
 import { getCatalog, getCatalogDatabase } from '../../../lib/catalog-source.mjs';
 import { isMailConfigured } from '../../../lib/mailer.mjs';
 import { shopExtrasAvailable } from '../../../lib/restock-repository.mjs';
+import { readProductGallery } from '../../../lib/product-gallery.mjs';
 import { VariantPicker } from '../../storefront-cart';
 import { ProductCard } from '../../product-card';
 import { ProductPhoto } from '../../product-photo';
@@ -17,6 +18,13 @@ async function restockEmailsAvailable(product) {
   const database = getCatalogDatabase();
   if (!database || !isMailConfigured() || product.variants.every((variant) => variant.stock > 0)) return false;
   return shopExtrasAvailable(database).catch(() => false);
+}
+
+// Extra photos are a bonus: if they cannot be read, the main photo is still shown.
+async function extraPhotos(product) {
+  const database = getCatalogDatabase();
+  if (!database || !product.image) return [];
+  return readProductGallery(database, product.slug).catch(() => []);
 }
 
 export async function generateMetadata({ params }) {
@@ -39,7 +47,7 @@ export default async function ProductPage({ params }) {
   const { products } = await getCatalog();
   const product = products.find((item) => item.slug === slug);
   if (!product) notFound();
-  const restock = await restockEmailsAvailable(product);
+  const [restock, extras] = await Promise.all([restockEmailsAvailable(product), extraPhotos(product)]);
   const category = categories.find((item) => item.id === product.category);
   const related = products.filter((item) => item.slug !== slug)
     .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
@@ -54,7 +62,7 @@ export default async function ProductPage({ params }) {
       </nav>
       <article className="product-detail">
         {product.image ? (
-          <ProductPhoto key={product.slug} image={product.image} />
+          <ProductPhoto key={product.slug} images={[product.image, ...extras]} />
         ) : (
           <div className="product-swatch product-detail-swatch" style={{ '--product-paper': product.color }}>
             <span>Product photo pending</span>

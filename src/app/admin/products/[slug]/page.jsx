@@ -6,8 +6,10 @@ import { readAdminProduct } from '../../../../lib/admin-catalog-repository.mjs';
 import { formatPrice, formatRange } from '../../../../lib/catalog.mjs';
 import { shopExtrasAvailable } from '../../../../lib/restock-repository.mjs';
 import { getCatalogDatabase } from '../../../../lib/catalog-source.mjs';
+import { readAdminGallery } from '../../../../lib/product-gallery.mjs';
 import { saveProduct } from '../../actions';
 import { ProductEditor } from '../product-editor';
+import { ProductPhoto } from '../../../product-photo';
 import { SavedToast } from '../../saved-toast';
 import { loadStudioData, StudioHeading, StudioPage, StudioStatus } from '../../studio';
 import { productStatuses } from '../../../../lib/studio-list.mjs';
@@ -20,7 +22,7 @@ export default async function EditProductPage({ params, searchParams }) {
   const { saved, preview } = await searchParams;
   const data = await loadStudioData(async () => {
     const database = getCatalogDatabase();
-    return database && { product: await readAdminProduct(database, slug), story: await shopExtrasAvailable(database) };
+    return database && { product: await readAdminProduct(database, slug), story: await shopExtrasAvailable(database), gallery: await readAdminGallery(database, slug) };
   });
   if (!data) return (
     <StudioPage section="products">
@@ -29,7 +31,7 @@ export default async function EditProductPage({ params, searchParams }) {
       <Link className="text-link" href="/admin/products">Back to products</Link>
     </StudioPage>
   );
-  const { product, story } = data;
+  const { product, story, gallery } = data;
   if (!product) notFound();
 
   if (preview === '1') {
@@ -37,7 +39,7 @@ export default async function EditProductPage({ params, searchParams }) {
       <StudioPage section="products">
         <Link className="text-link studio-back" href={'/admin/products/' + product.slug}><ArrowLeft size={16} aria-hidden="true" /> Back to editor</Link>
         <article className="product-detail">
-          {product.coverUrl ? <img className="product-image product-detail-image" src={product.coverUrl} alt={product.coverAlt} /> : (
+          {product.coverUrl ? <ProductPhoto images={[{ url: product.coverUrl, alt: product.coverAlt }, ...(gallery ?? []).map((photo, index) => ({ url: photo.url, alt: product.name + ', photo ' + (index + 2) }))]} /> : (
             <div className="product-swatch product-detail-swatch"><span>Cover photo pending</span></div>
           )}
           <div>
@@ -75,7 +77,7 @@ export default async function EditProductPage({ params, searchParams }) {
         {product.status === 'published' && <Link className="text-link" href={'/products/' + product.slug}>View published listing <ArrowUpRight size={16} aria-hidden="true" /></Link>}
       </StudioHeading>
       {saved === '1' && <SavedToast message={'Product saved as ' + product.status} />}
-      <ProductEditor key={product.slug + '-' + product.status} product={product} story={story} save={saveProduct.bind(null, product.slug)} />
+      <ProductEditor key={product.slug + '-' + product.status} product={product} story={story} gallery={gallery} save={saveProduct.bind(null, product.slug)} />
     </StudioPage>
   );
 }

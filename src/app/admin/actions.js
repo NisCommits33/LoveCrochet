@@ -1,6 +1,7 @@
 'use server';
 
 import { readProductPhoto, saveProductPhoto, uploadedPhotoUrl } from '../../lib/product-photo.mjs';
+import { galleryAvailable, readGalleryForm, saveGallery } from '../../lib/product-gallery.mjs';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
@@ -63,13 +64,21 @@ export async function saveProduct(existingSlug, _state, form) {
     if (typeof input.coverAlt !== 'string' || !input.coverAlt.trim()) input.coverAlt = typeof input.name === 'string' ? input.name.trim() : '';
   }
 
+  const { entries: gallery, error: galleryError } = await readGalleryForm(form);
+  if (galleryError) return { error: galleryError };
+
   let product;
   try {
     product = validateProductInput(input, form.get('status'));
     const client = await database.connect();
     try {
-      await saveAdminProduct(client, product, existingSlug);
-      if (photo) await saveProductPhoto(client, product.slug, photo);
+      const withGallery = gallery && await galleryAvailable(client);
+      await saveAdminProduct(client, product, existingSlug, {
+        withinSave: async (transaction) => {
+          if (photo) await saveProductPhoto(transaction, product.slug, photo);
+          if (withGallery) await saveGallery(transaction, product.slug, gallery);
+        },
+      });
     } finally {
       client.release();
     }

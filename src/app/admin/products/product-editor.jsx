@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Check, Circle, Minus, Plus, X } from 'lucide-react';
+import { Camera, Check, ChevronLeft, ChevronRight, Circle, ImagePlus, Minus, Plus, X } from 'lucide-react';
 import { categories } from '../../../lib/catalog.mjs';
 import { addTag, buildRows, categoryDefaults, publishChecklist, rowKey, rowsFromVariants, slugFromName } from '../../../lib/product-editor.mjs';
 import { Field } from '../../form-field';
@@ -63,8 +63,79 @@ function TagInput({ label, tags, onAdd, onRemove, suggestions = [], placeholder,
   );
 }
 
+const maxExtras = 5;
+
+// The extra photos under the main one: add several at once, reorder and remove.
+function MorePhotos({ extras, setExtras, onChange }) {
+  const input = useRef(null);
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const room = maxExtras - extras.length;
+
+  async function add(files) {
+    const chosen = [...(files ?? [])].slice(0, room);
+    if (files?.length > room) toast.info('Only ' + maxExtras + ' extra photos fit. The first ' + room + ' were added.');
+    if (!chosen.length) return;
+    setBusy(true);
+    const added = [];
+    for (const file of chosen) {
+      try {
+        const prepared = await prepareImage(file, { maxSide: 1400, maxBytes: 550 * 1024 });
+        added.push({ key: crypto.randomUUID(), file: prepared, url: URL.createObjectURL(prepared) });
+      } catch {
+        toast.error('One photo could not be read. Choose a JPG, PNG, WebP or HEIC image.');
+      }
+    }
+    setBusy(false);
+    if (input.current) input.current.value = '';
+    if (added.length) onChange(() => setExtras((current) => [...current, ...added].slice(0, maxExtras)));
+  }
+  function move(index, by) {
+    onChange(() => setExtras((current) => {
+      const next = [...current];
+      [next[index], next[index + by]] = [next[index + by], next[index]];
+      return next;
+    }));
+  }
+  function remove(item) {
+    if (item.file) URL.revokeObjectURL(item.url);
+    onChange(() => setExtras((current) => current.filter((other) => other.key !== item.key)));
+  }
+
+  return (
+    <div className="extra-photos">
+      <h3>More photos <span className="field-optional">Optional, up to {maxExtras}</span></h3>
+      <p className="field-hint">Show the back, a close-up of the stitches, or the piece being worn. Shoppers swipe through them after the main photo.</p>
+      <ol className="extra-grid">
+        {extras.map((item, index) => (
+          <li key={item.key} className="extra-photo">
+            <img src={item.url} alt={'Extra photo ' + (index + 1)} />
+            <div className="extra-tools">
+              <button type="button" aria-label={'Move photo ' + (index + 1) + ' earlier'} disabled={index === 0} onClick={() => move(index, -1)}><ChevronLeft size={16} aria-hidden="true" /></button>
+              <button type="button" aria-label={'Remove photo ' + (index + 1)} onClick={() => remove(item)}><X size={16} aria-hidden="true" /></button>
+              <button type="button" aria-label={'Move photo ' + (index + 1) + ' later'} disabled={index === extras.length - 1} onClick={() => move(index, 1)}><ChevronRight size={16} aria-hidden="true" /></button>
+            </div>
+          </li>
+        ))}
+        {room > 0 && (
+          <li>
+            <label className="extra-add" aria-busy={busy}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => { event.preventDefault(); add(event.dataTransfer.files); }}>
+              <ImagePlus size={22} aria-hidden="true" />
+              <span>{busy ? 'Preparing…' : 'Add photos'}</span>
+              <input ref={input} className="visually-hidden" type="file" accept="image/*" multiple disabled={busy} onChange={(event) => add(event.target.files)} />
+            </label>
+          </li>
+        )}
+      </ol>
+    </div>
+  );
+}
+
 // product: the saved product being edited. initial: values for a new product, such as a copy of another.
-export function ProductEditor({ product, initial, save, story = false }) {
+// gallery: the saved extra photos, or null when the shop cannot store them yet.
+export function ProductEditor({ product, initial, save, story = false, gallery = null }) {
   const start = product ?? initial ?? {};
   const toast = useToast();
   const chosenPhoto = useRef(null);
@@ -83,9 +154,17 @@ export function ProductEditor({ product, initial, save, story = false }) {
   const [dirty, setDirty] = useState(false);
   const slugEdited = useRef(Boolean(product));
   const [fill, setFill] = useState({ price: '', stock: '' });
+  const [extras, setExtras] = useState(() => (gallery ?? []).map((photo) => ({ key: photo.id, id: photo.id, url: photo.url })));
 
   const [state, action, pending] = useActionState(async (previous, formData) => {
     if (chosenPhoto.current) formData.set('photoFile', chosenPhoto.current);
+    if (gallery) {
+      formData.set('galleryPresent', '1');
+      for (const item of extras) {
+        formData.append('galleryOrder', item.id ? 'keep:' + item.id : 'new');
+        if (item.file) formData.append('galleryFile', item.file);
+      }
+    }
     // A photo needs a description for people who cannot see it. The name is a sensible start.
     if (!String(formData.get('coverAlt') ?? '').trim() && (chosenPhoto.current || fields.coverUrl)) formData.set('coverAlt', fields.name.trim());
     // Cleared first, because a successful save moves to another page. Put back if the save fails.
@@ -123,7 +202,7 @@ export function ProductEditor({ product, initial, save, story = false }) {
     const { snapshot: saved } = restorable;
     setFields(saved.fields); setSaleType(saved.saleType); setColors(saved.colors); setSizes(saved.sizes); setExcluded(saved.excluded); setRows(saved.rows);
     setRestorable(null); setDirty(true);
-    toast.info('Unsaved changes restored. Add the photo again if you had chosen one.');
+    toast.info('Unsaved changes restored. Add any new photos again if you had chosen them.');
   }
 
   const onField = ({ target: { name, value } }) => edit(() => setFields((current) => {
@@ -206,6 +285,7 @@ export function ProductEditor({ product, initial, save, story = false }) {
             <button type="button" className="text-button" onClick={() => photoInput.current?.click()}>Change photo</button>
             {preview && <button type="button" className="text-button" onClick={() => { chosenPhoto.current = null; setPreview(null); }}>Undo new photo</button>}
           </div>}
+          {gallery && <MorePhotos extras={extras} setExtras={setExtras} onChange={edit} />}
         </section>
 
         <section className="admin-panel editor-section" aria-labelledby="editor-details">
