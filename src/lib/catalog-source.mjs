@@ -32,7 +32,9 @@ export function getCatalogDatabase() {
       connectionString: url.toString(),
       ssl,
       max: 5,
-      connectionTimeoutMillis: 5000,
+      // A slow home connection can take several seconds to reach the database, so local development waits longer.
+      // The live site keeps a short wait and shows its unavailable page instead of hanging.
+      connectionTimeoutMillis: process.env.NODE_ENV === 'development' ? 15000 : 5000,
       statement_timeout: 5000,
     });
     pool.on('error', (error) => {
@@ -40,6 +42,12 @@ export function getCatalogDatabase() {
     });
   }
   return pool;
+}
+
+// A short reason for logs. Connection timeouts from pg have no code, only a message.
+export function describeDatabaseError(error) {
+  if (error?.code) return error.code;
+  return /timeout/i.test(error?.message ?? '') ? 'connection timed out' : 'unknown error';
 }
 
 export const getCatalog = cache(async () => {
@@ -55,7 +63,7 @@ export const getCatalogOrEmpty = cache(async () => {
     return await getCatalog();
   } catch (error) {
     unstable_rethrow(error);
-    console.error('Storefront inventory could not be loaded', error.code ?? '');
+    console.error('Storefront inventory could not be loaded', describeDatabaseError(error));
     return { products: [], preview: false };
   }
 });
