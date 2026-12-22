@@ -180,6 +180,7 @@ p { margin: .65rem 0 1rem; }
 .page-intro { margin-bottom: 27px; }
 .page-intro h1 { line-height: .98; letter-spacing: -.025em; }
 .page-intro p { margin-top: 12px; color: var(--ds-text-secondary); }
+.page-intro .checkout-account { margin-top: 6px; font-size: 14px; }
 .featured { padding-top: 0; padding-bottom: clamp(44px, 7vw, 86px); }
 .category-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.6rem; }
 .category-links a { padding: .45rem .85rem; border-color: var(--ds-field-border); background: var(--ds-surface); }

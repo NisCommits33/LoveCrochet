@@ -13,6 +13,13 @@ export async function ordersAvailable(database) {
   return rows[0].available;
 }
 
+// The optional street address arrives with migration 012.
+export async function orderAddressAvailable(database) {
+  const { rows } = await database.query(`SELECT EXISTS (SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'customer_order' AND column_name = 'address') AS available`);
+  return rows[0].available;
+}
+
 async function findExisting(client, key, hash) {
   const { rows: [record] } = await client.query(
     `SELECT reference, request_hash, COALESCE((to_jsonb(o) ->> 'discount')::integer, 0) AS discount
@@ -87,6 +94,10 @@ export async function placeOrder(client, { requestKey, contact, destination, lin
       return await findExisting(client, requestKey, hash);
     }
     if (gift) await client.query('UPDATE public.customer_order SET gift = $2::jsonb WHERE request_key = $1', [requestKey, JSON.stringify(gift)]);
+    // Before migration 012 the street address cannot be stored; the district and municipality are still enough to deliver.
+    if (destination.address && await orderAddressAvailable(client)) {
+      await client.query('UPDATE public.customer_order SET address = $2 WHERE request_key = $1', [requestKey, destination.address]);
+    }
     await client.query('COMMIT');
     return { reference: rows[0].reference, discount, created: true, items: snapshot.items, subtotal: snapshot.subtotal };
   } catch (error) {
@@ -100,7 +111,7 @@ export async function listOrders(database, offset = 0, { query = '', status = ''
     SELECT reference, customer_name, phone, email, district, city, method, payment_method, status, items,
            subtotal::double precision AS subtotal, delivery_fee, created_at,
            COALESCE((to_jsonb(o) ->> 'discount')::integer, 0) AS discount,
-           to_jsonb(o) -> 'gift' AS gift
+           to_jsonb(o) -> 'gift' AS gift, to_jsonb(o) ->> 'address' AS address
     FROM public.customer_order o
     WHERE ($3 = '' OR strpos(lower(reference), lower($3)) > 0
         OR strpos(lower(customer_name), lower($3)) > 0

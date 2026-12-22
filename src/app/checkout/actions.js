@@ -36,7 +36,7 @@ export async function placeCustomerOrder(_previous, form) {
     if (result.created && value.contact.email) {
       after(() => sendOrderEmail('received', {
         reference: result.reference, customer_name: value.contact.name, email: value.contact.email,
-        district: value.destination.district, city: value.destination.city, method: value.destination.method,
+        district: value.destination.district, city: value.destination.city, address: value.destination.address, method: value.destination.method,
         payment_method: value.payment, items: result.items, subtotal: result.subtotal, discount: result.discount, delivery_fee: null, gift: value.gift,
       }));
     }

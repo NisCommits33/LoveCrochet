@@ -89,3 +89,26 @@ test('several orders change status together, keep their fees and skip steps that
   assert.deepEqual(fees, { [a]: 250, [b]: null });
   assert.deepEqual((await updateOrdersStatus(db, [a], 'shipped')).skipped, [a]);
 });
+
+test('a street address is optional, checked, and stored once its column exists', async (t) => {
+  const { readQuoteInput } = await import('../src/lib/delivery-quote.mjs');
+  const form = new FormData();
+  for (const [key, value] of Object.entries({ requestKey: '55555555-5555-4555-8555-555555555555', name: 'Asha', phone: '9800000000', district: 'Lalitpur', city: 'Lalitpur Metropolitan City', method: 'cargo', lines: '[]' })) form.set(key, value);
+  form.set('lines', JSON.stringify([{ variantId: 'v1', quantity: 1, price: 1400 }]));
+  assert.equal(readQuoteInput(form).value.destination.address, undefined, 'left out when empty');
+  form.set('address', '  Jhamsikhel, house 24 ');
+  assert.equal(readQuoteInput(form).value.destination.address, 'Jhamsikhel, house 24');
+  form.set('address', 'x'.repeat(161));
+  assert.ok(readQuoteInput(form).error);
+
+  const { db, variantId } = await database(t);
+  const withAddress = (key) => ({ ...order(variantId, 1, key), destination: { district: 'Kathmandu', city: 'Kathmandu', method: 'cargo', address: 'Thamel, house 5' } });
+  // Before migration 012 the order is still placed, without the street.
+  assert.ok((await placeOrder(db, withAddress('55555555-5555-4555-8555-555555555551'))).reference);
+  await db.exec(await readFile(new URL('../database/migrations/012_order_address.sql', import.meta.url), 'utf8'));
+  const { reference } = await placeOrder(db, withAddress('55555555-5555-4555-8555-555555555552'));
+  const [saved] = await listOrders(db, 0, { reference, limit: 1 });
+  assert.equal(saved.address, 'Thamel, house 5');
+  const [older] = await listOrders(db, 0, { reference: (await placeOrder(db, order(variantId, 1, '55555555-5555-4555-8555-555555555553'))).reference, limit: 1 });
+  assert.equal(older.address, null);
+});

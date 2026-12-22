@@ -40,7 +40,7 @@ export function buildOrderEmail(kind, order) {
     '', 'Items: ' + formatPrice(subtotal),
     ...(discount ? ['Member discount: -' + formatPrice(discount)] : []),
     'Delivery fee: ' + feeLine, 'Total: ' + totalLine, '',
-    'Deliver to: ' + order.city + ', ' + order.district + ' (' + (deliveryMethods[order.method] ?? order.method) + ')',
+    'Deliver to: ' + (order.address ? order.address + ', ' : '') + order.city + ', ' + order.district + ' (' + (deliveryMethods[order.method] ?? order.method) + ')',
     'Payment: ' + (paymentMethods[order.payment_method] ?? order.payment_method), payNote,
     ...(gift ? ['', 'This is a gift', ...giftLines] : []), '',
     'Damaged or wrong item? Tell us within 7 days: ' + siteUrl + '/help#returns',
@@ -56,7 +56,7 @@ export function buildOrderEmail(kind, order) {
     + '</table><p style="font-size:14px;line-height:1.7">Items: ' + formatPrice(subtotal)
     + (discount ? '<br>Member discount: −' + formatPrice(discount) : '')
     + '<br>Delivery fee: ' + escapeHtml(feeLine) + '<br><strong>Total: ' + escapeHtml(totalLine) + '</strong></p>'
-    + '<p style="font-size:14px;line-height:1.7"><strong>Deliver to</strong><br>' + escapeHtml(order.city + ', ' + order.district) + ' · ' + escapeHtml(deliveryMethods[order.method] ?? order.method)
+    + '<p style="font-size:14px;line-height:1.7"><strong>Deliver to</strong><br>' + escapeHtml((order.address ? order.address + ', ' : '') + order.city + ', ' + order.district) + ' · ' + escapeHtml(deliveryMethods[order.method] ?? order.method)
     + '<br><strong>Payment</strong><br>' + escapeHtml(paymentMethods[order.payment_method] ?? order.payment_method) + '. ' + escapeHtml(payNote) + '</p>'
     + (gift ? '<p style="font-size:14px;line-height:1.7"><strong>This is a gift</strong><br>' + giftLines.map((line) => escapeHtml(line).replace(/\n/g, '<br>')).join('<br>') + '</p>' : '')
     + '<p style="font-size:13px;color:#65535d">Damaged or wrong item? Tell us within 7 days. <a href="' + escapeHtml(siteUrl) + '/help#returns" style="color:#68264f">Returns and refunds</a>'

@@ -37,7 +37,7 @@ function OrderDetails({ order }) {
           <div><dt>Name</dt><dd>{order.customer_name}</dd></div>
           <div><dt>Phone</dt><dd>{order.phone}</dd></div>
           {order.email && <div><dt>Email</dt><dd>{order.email}</dd></div>}
-          <div><dt>Destination</dt><dd>{order.city}, {order.district}</dd></div>
+          <div><dt>Destination</dt><dd>{order.address && <>{order.address}<br /></>}{order.city}, {order.district}</dd></div>
           <div><dt>Delivery method</dt><dd>{deliveryMethods[order.method]}</dd></div>
           <div><dt>Payment</dt><dd>{paymentMethods[order.payment_method]}</dd></div>
           <div><dt>Placed</dt><dd><OrderDate date={order.created_at} /></dd></div>

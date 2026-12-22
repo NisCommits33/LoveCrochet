@@ -55,16 +55,18 @@ export function readQuoteInput(form) {
   const district = field(form, 'district');
   const city = field(form, 'city');
   const method = field(form, 'method');
+  const address = field(form, 'address');
 
   if (!district || district.length > 80 || !city || city.length > 120) {
     return { error: 'Enter your district and city or municipality.' };
   }
   if (!Object.hasOwn(deliveryMethods, method)) return { error: 'Choose cargo or air delivery.' };
+  if (address.length > 160) return { error: 'Keep the street and house number under 160 characters.' };
 
   const raw = field(form, 'lines');
   const lines = raw.length <= 30_000 ? parseLines(raw) : null;
   if (!lines) return { error: 'Review the items in your bag and try again.' };
-  return { value: { requestKey, contact, destination: { district, city, method }, lines } };
+  return { value: { requestKey, contact, destination: { district, city, method, ...(address && { address }) }, lines } };
 }
 
 export function buildQuoteSnapshot(lines, inventory) {

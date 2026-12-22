@@ -13,6 +13,7 @@ import { placeCustomerOrder } from './actions';
 import { useActionToast } from '../toast';
 import { useRequiredFields } from '../use-required-fields';
 import { Field } from '../form-field';
+import { PlaceFields } from './place-fields';
 import { Step, StepActions, StepProgress } from '../multi-step';
 import { useSteps } from '../use-steps';
 
@@ -21,11 +22,11 @@ const paymentNotes = {
   transfer: 'The studio will message you bank or QR transfer details.',
 };
 
-export function CheckoutForm({ inventory, initialRequestKey, available, gifts, preview, member }) {
+export function CheckoutForm({ inventory, initialRequestKey, available, gifts, preview, member, address = false }) {
   const { cart, setCart } = useStorefrontCart();
   const [requestKey] = useState(initialRequestKey);
   const [result, submitAction, pending] = useActionState(placeCustomerOrder, {});
-  const [details, setDetails] = useState({ name: member?.customer?.name ?? '', phone: '', email: member?.customer?.email ?? '', district: '', city: '', method: '', payment: 'cod',
+  const [details, setDetails] = useState({ name: member?.customer?.name ?? '', phone: '', email: member?.customer?.email ?? '', district: '', city: '', cityTyped: false, address: '', method: '', payment: 'cod',
     gift: false, giftNote: '', giftWrap: false, giftRecipient: false, recipientName: '', recipientPhone: '' });
   const confirmation = useRef(null);
   const steps = useSteps(['Contact', 'Delivery', 'Payment']);
@@ -118,10 +119,7 @@ export function CheckoutForm({ inventory, initialRequestKey, available, gifts, p
                 </div>}
               </div>}
             </div>}
-            <div className="checkout-field-pair">
-              <Field label={toRecipient ? 'Receiver’s district' : 'District'} required hint="For example, Kathmandu."><input name="district" autoComplete="shipping address-level1" required maxLength={80} value={details.district} onChange={updateDetails} /></Field>
-              <Field label={toRecipient ? 'Receiver’s city or municipality' : 'City or municipality'} required><input name="city" autoComplete="shipping address-level2" required maxLength={120} value={details.city} onChange={updateDetails} /></Field>
-            </div>
+            <PlaceFields details={details} setDetails={setDetails} toRecipient={toRecipient} address={address} />
             <Field label="Delivery method" required hint="The studio confirms the delivery fee after you order.">
               <select name="method" required value={details.method} onChange={updateDetails}>
                 <option value="">Choose cargo or air</option>
@@ -133,7 +131,7 @@ export function CheckoutForm({ inventory, initialRequestKey, available, gifts, p
             <dl className="step-recap">
               <div><dt>Name</dt><dd>{details.name}</dd></div>
               <div><dt>Phone</dt><dd>{details.phone}</dd></div>
-              <div><dt>Deliver to</dt><dd>{toRecipient && details.recipientName + ', '}{details.city}, {details.district}</dd></div>
+              <div><dt>Deliver to</dt><dd>{toRecipient && details.recipientName + ', '}{address && details.address.trim() && details.address.trim() + ', '}{details.city}, {details.district}</dd></div>
               <div><dt>Method</dt><dd>{deliveryMethods[details.method]}</dd></div>
               {details.gift && <div><dt>Gift</dt><dd>{[details.giftWrap && 'Wrapped', details.giftNote.trim() && 'Note included'].filter(Boolean).join(', ') || 'No wrapping or note'}</dd></div>}
             </dl>
