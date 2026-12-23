@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Minus, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useToast } from './toast';
 import { addToCart, cartSummary, setCartQuantity } from '../lib/cart.mjs';
@@ -47,9 +47,8 @@ export function CartBadge({ onNavigate }) {
   const { summary } = useContext(CartContext);
   const itemCount = summary.units === 1 ? '1 item' : summary.units + ' items';
   return (
-    <Link className="header-bag" href="/cart" aria-label={'Shopping bag, ' + itemCount} onClick={onNavigate}>
-      <ShoppingBag aria-hidden="true" size={18} strokeWidth={1.55} />
-      <span className="bag-count" aria-hidden="true">{summary.units}</span>
+    <Link className="header-text-link header-bag" href="/cart" aria-label={'Shopping bag, ' + itemCount} onClick={onNavigate}>
+      <span aria-hidden="true">Bag (<span className="bag-count">{summary.units}</span>)</span>
     </Link>
   );
 }
