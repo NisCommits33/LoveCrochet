@@ -32,6 +32,7 @@ export function ProductPhoto({ images }) {
           </div>
         ))}
       </div>
+      {several && <span className="photo-count" aria-hidden="true">{active + 1} / {images.length}</span>}
       {several && (
         <div className="product-thumbs">
           {images.map((image, index) => (

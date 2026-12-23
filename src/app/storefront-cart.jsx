@@ -73,9 +73,25 @@ function QuantityControl({ quantity, maximum, label, onChange }) {
   );
 }
 
+// Keeps the price and Add to bag at the bottom of a phone screen once the main button has scrolled up out of view.
+function useBuyBar(target) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const element = target.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [target]);
+  return visible;
+}
+
 // guide sits beside the size choice; restock is the sign-up form component for a sold-out option.
 // madeToOrder: the piece is made after the order, in about leadDays days, so it is never out of stock.
-export function VariantPicker({ variants, inventory, guide, restock: RestockForm, madeToOrder = false, leadDays = null }) {
+// productName labels the buy bar that follows the shopper down the page.
+export function VariantPicker({ variants, inventory, guide, restock: RestockForm, madeToOrder = false, leadDays = null, productName = '' }) {
   const { cart, setCart, setInventory } = useContext(CartContext);
   const summary = cartSummary(cart, inventory);
   useEffect(() => setInventory(inventory), [inventory, setInventory]);
@@ -87,6 +103,14 @@ export function VariantPicker({ variants, inventory, guide, restock: RestockForm
   const remaining = variant.stock - quantityInCart;
   const quantity = Math.min(requested, Math.max(remaining, 1));
   const canAdd = cart !== null && remaining > 0;
+  const buyRow = useRef(null);
+  const showBar = useBuyBar(buyRow);
+  const buttonLabel = variant.stock === 0 ? 'Out of stock' : quantityInCart >= variant.stock ? (madeToOrder ? 'Most we can make in one order' : 'All available units in bag') : 'Add to bag';
+  const add = () => {
+    setCart((current) => addToCart(current, inventory, variantId, quantity));
+    setRequested(1);
+    toast.success('Added to your bag', { action: { label: 'View bag', href: '/cart' } });
+  };
 
   return (
     <section className="variant-panel" aria-labelledby="stocked-heading">
@@ -109,18 +133,19 @@ export function VariantPicker({ variants, inventory, guide, restock: RestockForm
           </span>
         )}
       </p>
-      {madeToOrder && <p className="small made-note">Order it like any other piece. We start making it after you order and message you with the expected delivery date. You pay the same way as for ready-to-ship pieces.</p>}
-      <div className="product-buy-row">
+      <div className="product-buy-row" ref={buyRow}>
         {canAdd && <QuantityControl quantity={quantity} maximum={remaining} label="Purchase quantity"
           onChange={(delta) => setRequested(Math.max(1, Math.min(remaining, quantity + delta)))} />}
-        <button className="button" type="button" disabled={!canAdd} onClick={() => {
-          setCart((current) => addToCart(current, inventory, variantId, quantity));
-          setRequested(1);
-          toast.success('Added to your bag', { action: { label: 'View bag', href: '/cart' } });
-        }}>
-          {variant.stock === 0 ? 'Out of stock' : quantityInCart >= variant.stock ? (madeToOrder ? 'Most we can make in one order' : 'All available units in bag') : 'Add to bag'}
-        </button>
+        <button className="button" type="button" disabled={!canAdd} onClick={add}>{buttonLabel}</button>
       </div>
+      {/* Left out when every option is sold out: a bar that can only say "Out of stock" is in the way. */}
+      {variants.some((option) => option.stock > 0) && <div className="buy-bar" data-visible={showBar} inert={!showBar} aria-hidden={!showBar}>
+        <div className="buy-bar-copy">
+          <span className="buy-bar-name">{productName}</span>
+          <span className="buy-bar-option">{variant.colorName} · {variant.size} · <strong>{formatPrice(variant.price)}</strong></span>
+        </div>
+        <button className="button" type="button" disabled={!canAdd} onClick={add}>{canAdd ? 'Add to bag' : buttonLabel}</button>
+      </div>}
       {RestockForm && variant.stock === 0 && <RestockForm key={variant.id} variant={variant} />}
     </section>
   );

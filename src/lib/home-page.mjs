@@ -39,7 +39,8 @@ export function readHomeSettingsInput(form, publishedSlugs) {
   return { settings: { storySlug, season: { enabled, title, message, slugs } } };
 }
 
-function isRecent(createdAt, now) {
+// Whether a piece added at createdAt still carries the New label. Used on the home page and the product page.
+export function isNewPiece(createdAt, now = Date.now()) {
   if (!createdAt) return false;
   const age = now - new Date(createdAt).getTime();
   return age >= 0 && age <= newBadgeDays * 24 * 60 * 60 * 1000;
@@ -57,7 +58,7 @@ export function buildHomeSections(products, data = {}, { now = Date.now() } = {}
   const added = new Map((data.newest ?? []).map((entry) => [entry.slug, entry.createdAt]));
   const newPieces = ordered.slice(0, newPiecesLimit).map((product) => ({
     product,
-    isNew: data.preview ? true : isRecent(added.get(product.slug), now),
+    isNew: data.preview ? true : isNewPiece(added.get(product.slug), now),
     secondImage: secondPhotos[product.slug] ?? null,
   }));
 

@@ -170,3 +170,12 @@ test('order emails promise a delivery date message for made-to-order pieces', ()
   const ready = buildOrderEmail('received', { ...order, items: [{ productName: 'Hat', colorName: 'Oat', size: 'Adult', quantity: 1, price: 3000 }] });
   assert.doesNotMatch(ready.text, /expected delivery date/);
 });
+
+test('the New label lasts 30 days from when a piece is added', async () => {
+  const { isNewPiece } = await import('../src/lib/home-page.mjs');
+  const now = Date.parse('2026-12-23T00:00:00Z');
+  assert.equal(isNewPiece('2026-12-01T00:00:00Z', now), true);
+  assert.equal(isNewPiece('2026-11-20T00:00:00Z', now), false);
+  assert.equal(isNewPiece(null, now), false);
+  assert.equal(isNewPiece('2027-01-01T00:00:00Z', now), false, 'a date in the future is not trusted');
+});

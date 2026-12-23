@@ -14,6 +14,8 @@ import { SaveButton } from '../../saved-pieces';
 import { SizeGuide } from '../../size-guide';
 import { RichText } from '../../rich-text';
 import { RestockForm } from './restock-form';
+import { DeliveryReturns, OrderSteps } from './product-info';
+import { isNewPiece } from '../../../lib/home-page.mjs';
 
 // Stock emails are offered only when they can be stored and sent.
 async function restockEmailsAvailable(product) {
@@ -71,11 +73,12 @@ export default async function ProductPage({ params }) {
           </div>
         )}
         <div className="product-copy">
+          {isNewPiece(product.createdAt) && <p className="product-new"><span className="availability availability-new">New</span></p>}
           <h1>{product.name}</h1>
           <RichText value={product.description} className="product-description" />
           {product.variants.length > 0 ? (
             <VariantPicker key={product.slug} variants={product.variants} inventory={buildInventory(products)}
-              madeToOrder={product.madeToOrder} leadDays={product.leadDays}
+              madeToOrder={product.madeToOrder} leadDays={product.leadDays} productName={product.name}
               guide={<SizeGuide category={product.category} />} restock={restock ? RestockForm : undefined} />
           ) : (
             // A piece saved before options were required has no colour, size or price to buy yet. Staff add them in the studio.
@@ -84,6 +87,7 @@ export default async function ProductPage({ params }) {
               <p className="small">Online ordering for this piece opens soon. Save it to find it again.</p>
             </section>
           )}
+          {product.variants.length > 0 && <OrderSteps madeToOrder={product.madeToOrder} leadDays={product.leadDays} />}
           <SaveButton slug={product.slug} name={product.name} label />
           {(product.makingHours || product.makingStory) && (
             <section className="making-story" aria-labelledby="making-heading">
@@ -101,6 +105,7 @@ export default async function ProductPage({ params }) {
               </dl>
             </details>
           )}
+          <DeliveryReturns madeToOrder={product.madeToOrder} />
         </div>
       </article>
       <section className="detail-reviews" aria-labelledby="reviews-heading">
