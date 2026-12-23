@@ -292,3 +292,6 @@
 .extra-add { display: grid; place-content: center; justify-items: center; gap: 6px; height: 100%; min-height: 144px; border: 2px dashed var(--ds-field-border); border-radius: 12px; color: var(--ds-action); font-size: 14px; font-weight: 600; text-align: center; cursor: pointer; }
 .extra-add:hover, .extra-add:focus-within { border-color: var(--ds-action); }
 .extra-add[aria-busy="true"] { cursor: progress; opacity: .7; }
+
+/* A published product that customers cannot buy yet */
+.studio-warning { margin: 4px 0 0; color: var(--ds-error-text); font-size: 13px; font-weight: 600; }

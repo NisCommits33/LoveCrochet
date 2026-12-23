@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
-import { buildInventory, categories, formatRange } from '../../../lib/catalog.mjs';
+import { buildInventory, categories } from '../../../lib/catalog.mjs';
 import { getCatalog, getCatalogDatabase } from '../../../lib/catalog-source.mjs';
-import { getContact } from '../../../lib/site-config.mjs';
+import { plainText } from '../../../lib/rich-text.mjs';
 import { isMailConfigured } from '../../../lib/mailer.mjs';
 import { shopExtrasAvailable } from '../../../lib/restock-repository.mjs';
 import { readProductGallery } from '../../../lib/product-gallery.mjs';
@@ -12,6 +12,7 @@ import { ProductCard } from '../../product-card';
 import { ProductPhoto } from '../../product-photo';
 import { SaveButton } from '../../saved-pieces';
 import { SizeGuide } from '../../size-guide';
+import { RichText } from '../../rich-text';
 import { RestockForm } from './restock-form';
 
 // Stock emails are offered only when they can be stored and sent.
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }) {
   if (!product) return {};
   return {
     title: product.name,
-    description: product.description,
+    description: plainText(product.description).slice(0, 300),
     // Without a product photo, the shop's own preview image is inherited.
     ...(product.image && {
       openGraph: { type: 'website', siteName: 'loveCrochet', locale: 'en_NP', images: [{ url: product.image.url, alt: product.image.alt }] },
@@ -71,17 +72,16 @@ export default async function ProductPage({ params }) {
         )}
         <div className="product-copy">
           <h1>{product.name}</h1>
-          <p>{product.description}</p>
+          <RichText value={product.description} className="product-description" />
           {product.variants.length > 0 ? (
             <VariantPicker key={product.slug} variants={product.variants} inventory={buildInventory(products)}
               madeToOrder={product.madeToOrder} leadDays={product.leadDays}
               guide={<SizeGuide category={product.category} />} restock={restock ? RestockForm : undefined} />
-          ) : product.customRange && (
-            <section className="variant-panel" aria-labelledby="custom-heading">
-              <h2 id="custom-heading">Made to order</h2>
-              <p className="variant-price"><strong>{formatRange(product.customRange)}</strong><span className="availability">Made just for you</span></p>
-              <p className="small">Message us to order this piece in your colour and size.</p>
-              <ul className="contact-links">{getContact().map((item) => <li key={item.href}><a href={item.href} {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{item.label}</a></li>)}</ul>
+          ) : (
+            // A piece saved before options were required has no colour, size or price to buy yet. Staff add them in the studio.
+            <section className="variant-panel" aria-labelledby="soon-heading">
+              <h2 id="soon-heading">{product.madeToOrder ? 'Made to order' : 'Coming soon'}</h2>
+              <p className="small">Online ordering for this piece opens soon. Save it to find it again.</p>
             </section>
           )}
           <SaveButton slug={product.slug} name={product.name} label />

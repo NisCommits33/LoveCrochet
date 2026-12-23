@@ -41,7 +41,7 @@ test('placing an order allocates stock once and a retry returns the same order',
   await db.exec('RESET ROLE');
   assert.equal(first.created, true);
   // A retry is not marked created, so the customer is not emailed twice.
-  assert.deepEqual(await placeOrder(db, order(variantId, 2, key)), { reference: first.reference, discount: first.discount });
+  assert.deepEqual(await placeOrder(db, order(variantId, 2, key)), { reference: first.reference, discount: first.discount, freeDelivery: false });
   assert.equal(await stock(db), 1);
 });
 

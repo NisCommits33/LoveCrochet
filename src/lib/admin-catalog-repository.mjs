@@ -12,7 +12,8 @@ export async function madeToOrderAvailable(database) {
 export async function listAdminProducts(database, { query = '', category = '', status = '', offset = 0, limit = null } = {}) {
   const { rows } = await database.query(`
     SELECT p.slug, p.name, p.category_id AS category, p.status, p.cover_url AS "coverUrl",
-           COALESCE(SUM(v.stock), 0)::bigint AS stock, COALESCE((to_jsonb(p) ->> 'made_to_order')::boolean, false) AS "madeToOrder"
+           COALESCE(SUM(v.stock), 0)::bigint AS stock, COALESCE((to_jsonb(p) ->> 'made_to_order')::boolean, false) AS "madeToOrder",
+           count(v.id)::integer AS options
     FROM public.catalog_product p
     LEFT JOIN public.catalog_variant v ON p.slug = v.product_slug AND v.active
     WHERE (strpos(lower(p.name), lower($1)) > 0 OR strpos(lower(p.slug), lower($1)) > 0 OR $1 = '')

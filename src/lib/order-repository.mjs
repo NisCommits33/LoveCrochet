@@ -5,6 +5,7 @@ import { buildQuoteSnapshot } from './delivery-quote.mjs';
 import { nextOrderStatuses } from './order.mjs';
 import { studioPageSize } from './studio-list.mjs';
 import { computeMemberDiscount } from './member-discount.mjs';
+import { qualifiesForFreeDelivery } from './free-delivery.mjs';
 import { shopExtrasAvailable } from './restock-repository.mjs';
 import { hasUsedMemberDiscount, memberAccountsAvailable, readDiscountSettings } from './member-discount-repository.mjs';
 
@@ -22,12 +23,12 @@ export async function orderAddressAvailable(database) {
 
 async function findExisting(client, key, hash) {
   const { rows: [record] } = await client.query(
-    `SELECT reference, request_hash, COALESCE((to_jsonb(o) ->> 'discount')::integer, 0) AS discount
+    `SELECT reference, request_hash, delivery_fee, COALESCE((to_jsonb(o) ->> 'discount')::integer, 0) AS discount
      FROM public.customer_order o WHERE request_key = $1`, [key],
   );
   if (!record) return null;
   return record.request_hash === hash
-    ? { reference: record.reference, discount: record.discount }
+    ? { reference: record.reference, discount: record.discount, freeDelivery: record.delivery_fee === 0 }
     : { error: 'This order was already placed. Return to your bag to start a new one.' };
 }
 
@@ -100,8 +101,11 @@ export async function placeOrder(client, { requestKey, contact, destination, lin
     if (destination.address && await orderAddressAvailable(client)) {
       await client.query('UPDATE public.customer_order SET address = $2 WHERE request_key = $1', [requestKey, destination.address]);
     }
+    // Orders that reach the free-delivery amount after the discount are recorded with no delivery fee.
+    const freeDelivery = qualifiesForFreeDelivery(snapshot.subtotal - discount);
+    if (freeDelivery) await client.query('UPDATE public.customer_order SET delivery_fee = 0 WHERE request_key = $1', [requestKey]);
     await client.query('COMMIT');
-    return { reference: rows[0].reference, discount, created: true, items: snapshot.items, subtotal: snapshot.subtotal };
+    return { reference: rows[0].reference, discount, freeDelivery, created: true, items: snapshot.items, subtotal: snapshot.subtotal };
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     throw error;

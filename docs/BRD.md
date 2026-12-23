@@ -38,6 +38,8 @@ The owner confirmed that the administrator needs to manage products and prices, 
 
 Ready-to-ship orders confirm immediately on priced routes. The administrator manages cargo and air fees by destination. Before submission, the site shows the fee, estimated delivery time, and whether the order is for pickup or doorstep delivery. Payment verification and stock allocation at confirmation remain open.
 
+On 23 December 2026 the owner approved free delivery by cargo or air for orders whose items come to NPR 5,000 or more after any member discount. Those orders are recorded with no delivery fee when placed. The policy is published at `/help`.
+
 The owner approved a staff quote for routes or parcels without a published fee. The site immediately acknowledges the request. The customer accepts the fee before payment or dispatch. See [delivery fee research](COMPETITOR_ANALYSIS.md#how-nepali-sellers-quote-delivery).
 
 The owner chose a warm, handcrafted feel with natural textures and close-up product photography as the working brand direction. See the [design system](DESIGN_SYSTEM.md#working-direction).

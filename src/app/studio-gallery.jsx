@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 const photos = [
   { image: 'ivory-pullover-worn', alt: 'Ivory open-stitch pullover worn with dark trousers' },
@@ -11,7 +11,8 @@ const photos = [
   { image: 'woven-detail', alt: 'Close-up of a ribbed sweater cuff and collar' },
 ];
 
-export function StudioGallery({ preview = false }) {
+// instagram: the studio's Instagram address, linked under the home page preview when set.
+export function StudioGallery({ preview = false, instagram = null }) {
   const selected = preview ? photos.slice(0, 3) : photos;
 
   return (
@@ -25,6 +26,12 @@ export function StudioGallery({ preview = false }) {
           <img key={image} src={'/editorial/' + image + '.webp'} alt={alt} loading="lazy" />
         ))}
       </div>
+      {preview && instagram && (
+        <p className="gallery-follow">
+          See new pieces as they are finished.{' '}
+          <a className="text-link" href={instagram} target="_blank" rel="noopener noreferrer">Follow us on Instagram <ArrowUpRight aria-hidden="true" size={15} /></a>
+        </p>
+      )}
     </section>
   );
 }

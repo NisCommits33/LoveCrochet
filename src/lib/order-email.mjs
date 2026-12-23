@@ -14,12 +14,20 @@ export function buildOrderEmail(kind, order) {
   const fee = order.delivery_fee == null ? null : Number(order.delivery_fee);
   const total = subtotal - discount + (fee ?? 0);
   const confirmed = kind === 'confirmed';
+  // Free delivery is known as soon as the order is placed; any other fee only once staff confirm it.
+  const free = fee === 0;
+  const feeKnown = free || (confirmed && fee != null);
   const subject = (confirmed ? 'Your loveCrochet order is confirmed · ' : 'We received your loveCrochet order · ') + order.reference;
-  const intro = confirmed
+  const madeLater = items.some((item) => item.madeToOrder)
+    ? ' Your made-to-order pieces are made after you order, and we will message you with the expected delivery date.'
+    : '';
+  const intro = (confirmed
     ? 'Good news, your order is confirmed. Here are the details.'
-    : 'Thank you for your order. The studio will contact you to confirm your delivery fee and arrange dispatch.';
-  const feeLine = confirmed && fee != null ? formatPrice(fee) : 'Confirmed by the studio';
-  const totalLine = confirmed && fee != null ? formatPrice(total) : formatPrice(subtotal - discount) + ' + delivery';
+    : free
+      ? 'Thank you for your order. It qualifies for free delivery. The studio will contact you to arrange dispatch.'
+      : 'Thank you for your order. The studio will contact you to confirm your delivery fee and arrange dispatch.') + madeLater;
+  const feeLine = free ? 'Free' : feeKnown ? formatPrice(fee) : 'Confirmed by the studio';
+  const totalLine = feeKnown ? formatPrice(total) : formatPrice(subtotal - discount) + ' + delivery';
   const payNote = order.payment_method === 'transfer'
     ? 'The studio will message you bank or QR transfer details. Unpaid transfer orders are released after 24 hours.'
     : 'Pay in cash when your order arrives.';

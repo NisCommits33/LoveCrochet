@@ -202,7 +202,10 @@ export function ProductEditor({ product, initial, save, story = false, gallery =
 
   function restore() {
     const { snapshot: saved } = restorable;
-    setFields(saved.fields); setSaleType(saved.saleType); setColors(saved.colors); setSizes(saved.sizes); setExcluded(saved.excluded); setRows(saved.rows);
+    // Drafts saved by an older editor can lack newer fields, so every field starts from text.
+    setFields(Object.fromEntries(fieldNames.map((name) => [name, text(saved.fields?.[name])])));
+    setSaleType(saved.saleType === 'custom' && (madeToOrder || custom) ? 'custom' : 'ready');
+    setColors(saved.colors ?? []); setSizes(saved.sizes ?? []); setExcluded(saved.excluded ?? []); setRows(saved.rows ?? []);
     setRestorable(null); setDirty(true);
     toast.info('Unsaved changes restored. Add any new photos again if you had chosen them.');
   }
@@ -299,8 +302,8 @@ export function ProductEditor({ product, initial, save, story = false, gallery =
               {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
             </select>
           </Field>
-          <Field label="Description" counter={{ value: fields.description, max: 3000 }} hint="What it is, how it feels, who it suits.">
-            <textarea name="description" rows={4} maxLength={3000} value={fields.description} onChange={onField} />
+          <Field label="Description" counter={{ value: fields.description, max: 3000 }} hint="Start with one short line. Leave a blank line between paragraphs, start a line with - for a bullet, and put **two stars** around words to make them bold.">
+            <textarea name="description" rows={8} maxLength={3000} value={fields.description} onChange={onField} />
           </Field>
           <div className="studio-field-grid">
             <Field label="Materials" optional>{<input name="material" maxLength={250} value={fields.material} onChange={onField} />}</Field>
@@ -334,6 +337,7 @@ export function ProductEditor({ product, initial, save, story = false, gallery =
               suggestions={fields.category ? savedDefaults(fields.category).sizes : []}
               onAdd={(values) => edit(() => updateOptions(colors, values.reduce((list, value) => addTag(list, value), sizes), excluded))}
               onRemove={(tag) => edit(() => updateOptions(colors, sizes.filter((item) => item !== tag), excluded))} />
+            {rows.length === 0 && <p className="editor-price-empty">Add at least one colour and one size above, and a price box appears for each option.</p>}
             {rows.length > 0 && <>
               <div className="fill-row">
                 {[['price', 'Same price for all (NPR)'], ...(custom ? [] : [['stock', 'Same stock for all']])].map(([key, label]) => (

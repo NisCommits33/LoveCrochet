@@ -1,15 +1,37 @@
 import Link from 'next/link';
+import { unstable_rethrow } from 'next/navigation';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { getCatalogOrEmpty } from '../lib/catalog-source.mjs';
+import { describeDatabaseError, getCatalogDatabase, getCatalogOrEmpty } from '../lib/catalog-source.mjs';
+import { buildHomeSections, newPiecesLimit, previewHomeData } from '../lib/home-page.mjs';
+import { readHomeData } from '../lib/home-repository.mjs';
+import { getContact } from '../lib/site-config.mjs';
 import { CollectionJourney } from './collection-journey';
-import { ProductCard } from './product-card';
 import { HeroSlideshow } from './hero-slideshow';
+import { JustFinished, MostLoved, NewPieces, PieceStory, SeasonalEdit } from './home-sections';
+import { NewsletterForm } from './newsletter-form';
 import { StudioGallery } from './studio-gallery';
 import { YarnTrail } from './yarn-trail';
 
+// The home page still shows its fixed sections when these extras cannot be read.
+async function loadHomeData(preview) {
+  if (preview) return previewHomeData;
+  const database = getCatalogDatabase();
+  if (!database) return {};
+  try {
+    // A few more best sellers than the section needs, in case some are no longer published.
+    return await readHomeData(database, { newestLimit: newPiecesLimit, bestSellerLimit: 12 });
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error('Home page extras could not be loaded', describeDatabaseError(error));
+    return {};
+  }
+}
+
 export default async function Home() {
   const { products, preview } = await getCatalogOrEmpty();
-  const featured = preview ? [products[0], products[1], products[5]] : products.slice(0, 3);
+  const sections = buildHomeSections(products, await loadHomeData(preview));
+  const instagram = getContact().find((link) => link.label === 'Instagram')?.href ?? null;
+
   return (
     <>
       <section className="hero">
@@ -21,17 +43,21 @@ export default async function Home() {
               <Link className="button" href="/products">Shop the collection <ArrowRight aria-hidden="true" size={17} /></Link>
               <Link className="text-link" href="#custom-work">Made to order <ArrowUpRight aria-hidden="true" size={15} /></Link>
             </div>
+            {sections.justFinished && <JustFinished product={sections.justFinished} />}
           </div>
           <HeroSlideshow />
         </div>
       </section>
+
+      {sections.newPieces.length > 0 && <NewPieces pieces={sections.newPieces} />}
+
       <YarnTrail>
         <section className="container home-section" aria-labelledby="collections-heading">
           <div className="section-heading">
             <h2 id="collections-heading">Shop by collection</h2>
             <Link className="text-link" href="/products">View all pieces <ArrowRight aria-hidden="true" size={16} /></Link>
           </div>
-          <CollectionJourney />
+          <CollectionJourney counts={products.length > 0 ? sections.counts : undefined} />
         </section>
         <section id="custom-work" className="container custom-feature" data-yarn="card" tabIndex={-1} aria-labelledby="custom-work-heading">
           <img className="custom-photo" src="/editorial/craft.webp" alt="Hands working cream yarn with a crochet hook" loading="lazy" />
@@ -42,18 +68,24 @@ export default async function Home() {
           </div>
         </section>
       </YarnTrail>
-      {featured.length > 0 && (
-        <section className="container home-section featured" aria-labelledby="featured-heading">
-          <div className="section-heading">
-            <h2 id="featured-heading">Featured pieces</h2>
-            <Link className="text-link" href="/products">View the collection <ArrowRight aria-hidden="true" size={16} /></Link>
+
+      {/* After the yarn trail, which runs from the collections straight into the made-to-order card. */}
+      {sections.story && <PieceStory product={sections.story} />}
+
+      {sections.mostLoved.length > 0 && <MostLoved pieces={sections.mostLoved} />}
+      {sections.season && <SeasonalEdit season={sections.season} />}
+
+      <StudioGallery preview instagram={instagram} />
+
+      <section className="newsletter" aria-labelledby="newsletter-heading">
+        <div className="container newsletter-inner">
+          <div>
+            <p className="eyebrow">Notes from the studio</p>
+            <h2 id="newsletter-heading">Hear first when <em>new pieces</em> are finished</h2>
           </div>
-          <div className="product-grid">
-            {featured.map((product) => <ProductCard key={product.slug} product={product} />)}
-          </div>
-        </section>
-      )}
-      <StudioGallery preview />
+          <NewsletterForm />
+        </div>
+      </section>
     </>
   );
 }

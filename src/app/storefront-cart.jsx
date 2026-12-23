@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useToast } from './toast';
 import { addToCart, cartSummary, setCartQuantity } from '../lib/cart.mjs';
 import { formatPrice } from '../lib/catalog.mjs';
+import { FreeDeliveryProgress } from './free-delivery-progress';
 
 const CartContext = createContext(null);
 export function useStorefrontCart() {
@@ -108,7 +109,7 @@ export function VariantPicker({ variants, inventory, guide, restock: RestockForm
           </span>
         )}
       </p>
-      {madeToOrder && <p className="small made-note">We make this piece after you order{leadDays ? ', then send it' : ''}. You pay the same way as for ready-to-ship pieces.</p>}
+      {madeToOrder && <p className="small made-note">Order it like any other piece. We start making it after you order and message you with the expected delivery date. You pay the same way as for ready-to-ship pieces.</p>}
       <div className="product-buy-row">
         {canAdd && <QuantityControl quantity={quantity} maximum={remaining} label="Purchase quantity"
           onChange={(delta) => setRequested(Math.max(1, Math.min(remaining, quantity + delta)))} />}
@@ -183,7 +184,8 @@ export function CartPageContents({ inventory, images }) {
       <aside className="cart-summary" aria-label="Order summary">
         <h2>Order summary</h2>
         <p aria-live="polite">Subtotal <strong>{formatPrice(summary.subtotal)}</strong></p>
-        <p className="small">Delivery is by cargo or air. The studio confirms the fee after you order.</p>
+        <FreeDeliveryProgress itemsTotal={summary.subtotal} />
+        <p className="small">Delivery is by cargo or air. Unless it is free, the studio confirms the fee after you order.</p>
         <Link className="button checkout-next" href="/checkout">Continue to checkout <ArrowRight aria-hidden="true" size={16} /></Link>
         <Link className="text-link" href="/products">Continue shopping <ArrowRight aria-hidden="true" size={16} /></Link>
       </aside>

@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from './theme-toggle';
 import { CartBadge } from './storefront-cart';
 import { BrandLogo } from './brand-logo';
+import { formatPrice } from '../lib/catalog.mjs';
+import { freeDeliveryMinimum } from '../lib/free-delivery.mjs';
 
 const navigation = [
   { label: 'Collection', href: '/products' },
@@ -72,6 +74,10 @@ export function SiteHeader({ preview, customer }) {
   return (
     <>
       {preview && <div className="announcement">Store preview <span aria-hidden="true">·</span> Sample products and prices</div>}
+      <p className="announcement announcement-offer">
+        <span>Free delivery across Nepal on orders of {formatPrice(freeDeliveryMinimum)} or more</span>
+        <Link href="/help">Details</Link>
+      </p>
       <header className="site-header">
         <div className="container header-inner">
           <div className="header-brand"><Wordmark /></div>

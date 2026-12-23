@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { categories, productPricing } from '../../lib/catalog.mjs';
 import { getCatalog } from '../../lib/catalog-source.mjs';
+import { plainText } from '../../lib/rich-text.mjs';
 import { CollectionTiles } from '../collection-tiles';
 import { ProductCard } from '../product-card';
 import { PageLinks, pageNumber } from '../page-links';
@@ -18,7 +19,7 @@ export default async function Catalog({ searchParams }) {
   const sort = ['name', 'price-up', 'price-down'].includes(params.sort) ? params.sort : '';
   const visible = products.filter((product) => {
     const inCategory = !category || product.category === category.id;
-    const searchable = [product.name, product.description, categories.find((item) => item.id === product.category).name];
+    const searchable = [product.name, plainText(product.description), categories.find((item) => item.id === product.category).name];
     return inCategory && (!readyOnly || productPricing(product).ready)
       && searchable.join(' ').toLowerCase().includes(query.toLowerCase());
   });

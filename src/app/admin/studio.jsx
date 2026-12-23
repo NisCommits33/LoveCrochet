@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BadgePercent, ClipboardList, Inbox, LogOut, Package, ShoppingBag } from 'lucide-react';
+import { BadgePercent, ClipboardList, House, Inbox, LogOut, Package, ShoppingBag } from 'lucide-react';
 import { studioListHref, studioPageSize } from '../../lib/studio-list.mjs';
 import { signOut } from './actions';
 
@@ -7,6 +7,7 @@ const sections = [
   { id: 'queue', href: '/admin', title: 'Work queue', Icon: Inbox },
   { id: 'products', href: '/admin/products', title: 'Products', Icon: Package },
   { id: 'orders', href: '/admin/orders', title: 'Orders', Icon: ShoppingBag },
+  { id: 'home', href: '/admin/home', title: 'Home page', Icon: House },
   { id: 'discount', href: '/admin/discount', title: 'Member discount', Icon: BadgePercent },
   { id: 'quotes', href: '/admin/delivery-quotes', title: 'Delivery quotes', Icon: ClipboardList },
 ];

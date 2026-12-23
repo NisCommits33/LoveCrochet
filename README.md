@@ -17,6 +17,8 @@ The preview stores cart selections in the current browser. Admin tools, order st
 
 With no `DATABASE_URL`, the storefront uses sample listings. To connect a real catalog, apply [catalog migration 001](database/migrations/001_catalog.sql) to an empty PostgreSQL database through your database tool, then set `DATABASE_URL` in an untracked `.env.local` for local development or the server environment for deployment. Use a managed provider's verified TLS connection and keep credentials out of version control. Next.js loads catalog and cart inventory on the server. The application only reads published products and active variants, including active out-of-stock variants for display, and never substitutes sample data when a configured database fails.
 
+Apply [home page migration 014](database/migrations/014_home_page.sql) to turn on the newest-pieces order, the studio's home page settings and newsletter sign-ups. Until it is applied, the home page still loads and leaves those parts out.
+
 For Supabase, apply [catalog access migration 002](database/migrations/002_catalog_access.sql) after migration 001 and before adding product data. It closes catalog access for public API roles. A dedicated server database role will need its own permissions and RLS policies.
 
 The storefront uses Supabase's official root CA to verify TLS for Supabase database and pooler hosts. Keep the hostname from the Connect dialog and percent-encode reserved characters in the database password. [Supabase database connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres#ssl)

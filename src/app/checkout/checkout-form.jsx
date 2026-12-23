@@ -8,6 +8,8 @@ import { formatPrice } from '../../lib/catalog.mjs';
 import { deliveryMethods } from '../../lib/delivery-quote.mjs';
 import { giftNoteLength, paymentMethods } from '../../lib/order.mjs';
 import { computeMemberDiscount, describeDiscount } from '../../lib/member-discount.mjs';
+import { qualifiesForFreeDelivery } from '../../lib/free-delivery.mjs';
+import { FreeDeliveryProgress } from '../free-delivery-progress';
 import { useStorefrontCart } from '../storefront-cart';
 import { placeCustomerOrder } from './actions';
 import { useActionToast } from '../toast';
@@ -50,7 +52,10 @@ export function CheckoutForm({ inventory, initialRequestKey, available, gifts, p
         <p>Order reference <strong>{reference}</strong></p>
         {result.preview ? <p>This was a sample order. Nothing was saved and no stock changed.</p> : <>
           {result.discount > 0 && <p className="discount-line">Member discount applied: <strong>−{formatPrice(result.discount)}</strong></p>}
-          <p>Keep this reference. The studio will contact you to confirm your delivery fee and arrange dispatch.</p>
+          <p>{result.freeDelivery
+            ? 'Keep this reference. Your order qualifies for free delivery. The studio will contact you to arrange dispatch.'
+            : 'Keep this reference. The studio will contact you to confirm your delivery fee and arrange dispatch.'}</p>
+          {result.madeToOrder && <p>Your made-to-order pieces are made after you order. We will message you with the expected delivery date.</p>}
           <p>{paymentNotes[result.payment]}</p>
         </>}
         <Link className="text-link" href="/products">Back to the collection <ArrowRight aria-hidden="true" size={16} /></Link>
@@ -67,6 +72,7 @@ export function CheckoutForm({ inventory, initialRequestKey, available, gifts, p
 
   const eligible = Boolean(member?.customer && !member.used);
   const discount = eligible ? computeMemberDiscount(member.settings, summary.subtotal) : 0;
+  const freeDelivery = qualifiesForFreeDelivery(summary.subtotal - discount);
 
   const toRecipient = details.gift && details.giftRecipient;
   // Cash on delivery would ask the person receiving the gift to pay.
@@ -120,7 +126,7 @@ export function CheckoutForm({ inventory, initialRequestKey, available, gifts, p
               </div>}
             </div>}
             <PlaceFields details={details} setDetails={setDetails} toRecipient={toRecipient} address={address} />
-            <Field label="Delivery method" required hint="The studio confirms the delivery fee after you order.">
+            <Field label="Delivery method" required hint={freeDelivery ? 'Delivery is free on this order.' : 'The studio confirms the delivery fee after you order.'}>
               <select name="method" required value={details.method} onChange={updateDetails}>
                 <option value="">Choose cargo or air</option>
                 {Object.entries(deliveryMethods).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -167,7 +173,11 @@ export function CheckoutForm({ inventory, initialRequestKey, available, gifts, p
         <p>Items subtotal <strong>{formatPrice(summary.subtotal)}</strong></p>
         {discount > 0 && <p className="discount-line">Member discount <strong>−{formatPrice(discount)}</strong></p>}
         {discount > 0 && <p>Items total <strong>{formatPrice(summary.subtotal - discount)}</strong></p>}
-        <p className="small">Delivery fee is confirmed by the studio after you order. Nothing is charged online.</p>
+        {freeDelivery
+          ? <p>Delivery <strong>Free</strong></p>
+          : <p className="small">Delivery fee is confirmed by the studio after you order.</p>}
+        <FreeDeliveryProgress itemsTotal={summary.subtotal - discount} />
+        <p className="small">Nothing is charged online.</p>
         <p className="small">Damaged or wrong item? Tell us within 7 days. See <Link href="/help#returns">returns and refunds</Link>.</p>
       </aside>
     </div>

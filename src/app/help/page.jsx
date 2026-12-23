@@ -1,3 +1,5 @@
+import { formatPrice } from '../../lib/catalog.mjs';
+import { freeDeliveryMinimum } from '../../lib/free-delivery.mjs';
 import { getContact } from '../../lib/site-config.mjs';
 
 export const metadata = {
@@ -13,7 +15,7 @@ export default function HelpPage() {
       <h2>Payment</h2>
       <p>Nothing is charged online. At checkout you choose cash on delivery, or bank or QR transfer, in which case the studio messages you the transfer details.</p>
       <h2>Delivery</h2>
-      <p>We deliver across Nepal by cargo and air. After you order, the studio confirms your delivery fee and estimated arrival, then arranges dispatch. Pickup may be available for some locations.</p>
+      <p>We deliver across Nepal by cargo and air. Delivery is free when your items come to {formatPrice(freeDeliveryMinimum)} or more, after any member discount. For smaller orders, the studio confirms your delivery fee and estimated arrival after you order, then arranges dispatch. Pickup may be available for some locations.</p>
       <h2 id="returns">Returns and refunds</h2>
       <h3>Ready-to-ship pieces</h3>
       <p>Each piece is handmade, so we don't accept change-of-mind returns. If your piece arrives damaged or isn't what you ordered, contact us within 7 days of delivery with your order reference and a photo. We will repair, replace or refund it, and we cover the return shipping.</p>
